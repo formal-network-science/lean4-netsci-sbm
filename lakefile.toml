@@ -1,0 +1,47 @@
+name = "Sbm"
+version = "0.1.0"
+keywords = ["math", "network-science"]
+description = "A Lean 4 formalization of Peixoto 2012, Entropy of stochastic blockmodel ensembles"
+defaultTargets = ["Sbm", "Palomar"]
+
+[leanOptions]
+pp.unicode.fun = true
+autoImplicit = false
+maxSynthPendingDepth = 3
+
+# The root of the collection: the shared library of network science.
+[[require]]
+name = "NetworkScience"
+git = "https://github.com/formal-network-science/lean4-netsci"
+rev = "bd5e5c2baecf29c00ca4c148df9d35da51073fdf"
+
+# The hub of this paper: Community detection.
+[[require]]
+name = "NetSciCommunityDetection"
+git = "https://github.com/formal-network-science/lean4-netsci-community-detection"
+rev = "9eaa2b659a9c4f3b9b495407cc52656a9696b811"
+
+[[require]]
+name = "mathlib"
+scope = "leanprover-community"
+rev = "v4.37.0-rc1"
+
+# Every module of the project is in Sbm/, but its Challenge and its Solution, which are in
+# palomar/ (lean4-netsci, docs/CONVENTIONS.md, Sections 2 and 3). Lake fails on a glob whose
+# directory, or a root whose file, does not exist.
+
+# The paper's library, in the namespace Peixoto2012: general mathematics in Sbm/Basic/, the
+# results the paper cites in Sbm/External/, the definitions of the Challenge in
+# Sbm/Defs.lean, and the paper's sections.
+[[lean_lib]]
+name = "Sbm"
+globs = ["Sbm.+"]
+
+# The paper's Challenge and Solution, the modules Peixoto2012.Challenge and Peixoto2012.Solution of
+# the source directory palomar/ (Comparator: palomar/Peixoto2012/comparator.json). Declared last:
+# Lake gives a module to the last library whose patterns match it, and the glob above matches
+# these names when the paper's name is the root.
+[[lean_lib]]
+name = "Palomar"
+srcDir = "palomar"
+roots = ["Peixoto2012.Challenge", "Peixoto2012.Solution"]
