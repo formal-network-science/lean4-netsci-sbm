@@ -168,10 +168,14 @@ configurations divided by `∏_i k_i!`. -/
 noncomputable def configurationOmega (v : S → V) (b : V → β) (e : β → β → ℕ) : ℝ :=
   configurationCount v b e / ∏ i, ((halfEdgeDegree v i).factorial : ℝ)
 
-/-- King's count, with the multigraph given by its matrix `A` (`A_ii` twice the number of
-self-loops at `i`): `External.King2004.card_pairings_makes` with `w_ij = A_ij` for `i ≠ j` and
-`w_ii = A_ii / 2`, using `A_ii!! = (2 w_ii)!! = 2^{w_ii} w_ii!`. -/
-private lemma conf_king [LinearOrder V] (v : S → V) {A : V → V → ℕ} (hA : IsMultigraph A)
+/-- The configurations that make a multigraph are fewer when it has parallel edges
+(`claim:king_mfact`, Sec. V C, after King and Newman): a multigraph with `A_ij` edges between
+`i ≠ j` and `A_ii / 2` self-loops at `i` comes from
+`∏_i k_i! / (∏_{i < j} A_ij! ∏_i A_ii!!)` configurations.
+
+Proof: King's count (`External.King2004.card_pairings_makes`) with `w_ij = A_ij` for `i ≠ j`
+and `w_ii = A_ii / 2`, using `A_ii!! = (2 w_ii)!! = 2^{w_ii} w_ii!`. -/
+theorem king_mfact [LinearOrder V] (v : S → V) {A : V → V → ℕ} (hA : IsMultigraph A)
     (hk : ∀ i, ∑ j, A i j = halfEdgeDegree v i) :
     Nat.card {σ : Equiv.Perm S // IsPairing σ ∧ configurationMatrix v σ = A} *
         (∏ i, ∏ j with i < j, (A i j).factorial) * ∏ i, (A i i).doubleFactorial =
@@ -252,7 +256,7 @@ theorem config_simple_fiber (v : S → V) (G : SimpleGraph V)
     Nat.card {σ : Equiv.Perm S // IsPairing σ ∧ configurationMatrix v σ = simpleAdj G} =
       ∏ i, (halfEdgeDegree v i).factorial := by
   let : LinearOrder V := LinearOrder.lift' (Fintype.equivFin V) (Fintype.equivFin V).injective
-  have h := conf_king v (conf_isMultigraph_simpleAdj G) fun i => by
+  have h := king_mfact v (conf_isMultigraph_simpleAdj G) fun i => by
     rw [conf_sum_simpleAdj, hdeg]
   have h1 : ∏ i, ∏ j with i < j, (simpleAdj G i j).factorial = 1 :=
     prod_eq_one fun i _ => prod_eq_one fun j _ => by
@@ -403,17 +407,6 @@ theorem config_multi_not_equi :
   rw [Fintype.card_subtype, Fintype.card_subtype]
   decide
 
-/-- The configurations that make a multigraph are fewer when it has parallel edges
-(`claim:king_mfact`, Sec. V C, after King and Newman): a multigraph with `A_ij` edges between
-`i ≠ j` and `A_ii / 2` self-loops at `i` comes from
-`∏_i k_i! / (∏_{i < j} A_ij! ∏_i A_ii!!)` configurations. -/
-theorem king_mfact [LinearOrder V] (v : S → V) {A : V → V → ℕ} (hA : IsMultigraph A)
-    (hk : ∀ i, ∑ j, A i j = halfEdgeDegree v i) :
-    Nat.card {σ : Equiv.Perm S // IsPairing σ ∧ configurationMatrix v σ = A} *
-        (∏ i, ∏ j with i < j, (A i j).factorial) * ∏ i, (A i i).doubleFactorial =
-      ∏ i, (halfEdgeDegree v i).factorial :=
-  conf_king v hA hk
-
 omit [Fintype β] in
 /-- The configurations `T` with block counts `e`, sorted by the multigraph `A` they make: each
 multigraph with degrees `k` and block counts `e` comes from `∏_i k_i! / (∏_{i < j} A_ij! ∏_i A_ii!!)`
@@ -441,7 +434,7 @@ private lemma conf_card_multigraph [LinearOrder V] (v : S → V) (b : V → β) 
         rw [← conf_classPairCount_block]
         exact hb r s⟩
     · rintro ⟨hA, hk, hb⟩
-      have h := conf_king v hA hk
+      have h := king_mfact v hA hk
       have hpos : 0 < Nat.card {σ : Equiv.Perm S // IsPairing σ ∧ configurationMatrix v σ = A} := by
         refine Nat.pos_of_ne_zero fun h0 => ?_
         rw [h0, zero_mul, zero_mul] at h
@@ -469,7 +462,7 @@ private lemma conf_card_multigraph [LinearOrder V] (v : S → V) (b : V → β) 
         rw [conf_classPairCount_block, hM]
         exact hb r s⟩, hM⟩⟩
     rw [sum_const, smul_eq_mul, hc, ← mul_assoc]
-    exact conf_king v hAm hk
+    exact king_mfact v hAm hk
   rw [← sum_fiberwise_of_maps_to' (t := U) (fun σ hσ => mem_image_of_mem _ hσ)
     (fun A => (∏ i, ∏ j with i < j, (A i j).factorial) * ∏ i, (A i i).doubleFactorial),
     sum_congr rfl hfib, sum_const, smul_eq_mul, hcard]

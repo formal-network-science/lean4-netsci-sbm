@@ -18,7 +18,7 @@ eq:sss	equation	1	eq:ss_expanded,claim:order_last
 claim:kl_ndc	claim	0	
 eq:omega_dir	equation	1	eq:simle_edges
 eq:dss	equation	1	eq:omega_dir,eq:stirling_binom
-claim:dir_variants	claim	1	eq:hexp
+claim:dir_variants	claim	1	eq:hexp,claim:order_last
 eq:ssd	equation	1	eq:ss
 eq:fermi	equation	1	
 eq:classical_limit	equation	1	
@@ -100,7 +100,7 @@ claim:bc1974	claim	0	eq:mhdu_dir
 claim:rejection_uniform	claim	1	claim:config_simple_fiber
 eq:lnp01_diag	equation	1	
 eq:lnmfact_diag	equation	1	
-claim:locally_dense	claim	1	claim:order_last
+claim:locally_dense	claim	1	eq:ss_expanded,claim:order_last
 claim:refined_mean_degree	claim	1	
 claim:soft_expected_degree	claim	1	claim:refined_mean_degree
 claim:powerlaw_inconsistent	claim	1	
