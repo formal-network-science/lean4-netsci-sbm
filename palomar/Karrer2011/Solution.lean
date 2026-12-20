@@ -7,6 +7,7 @@ public import Sbm.Karrer2011.Generation
 public import Sbm.Karrer2011.Heuristic
 public import Sbm.Karrer2011.Introduction
 public import Sbm.Karrer2011.Conclusions
+public import Sbm.Karrer2011.ConjugatePrior
 
 /-! # Karrer, Newman 2011: the proofs of the statements of record
 
