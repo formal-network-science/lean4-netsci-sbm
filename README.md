@@ -12,11 +12,8 @@ The repository belongs to the hub
 
 ## The papers
 
-| Paper | Formalization |
-| --- | --- |
-| Peixoto (2014), "Hierarchical Block Structures and High-Resolution Model Selection in Large Networks", <https://doi.org/10.1103/PhysRevX.4.011047> | in progress: [README](docs/Peixoto2014Hierarchical/README.md) |
-
-This page is rewritten as the formalizations are done.
+Each paper on the stochastic block model is formalized in a repository of its own, listed in the
+catalog of the hub.
 
 ## Layout
 
@@ -24,9 +21,6 @@ This page is rewritten as the formalizations are done.
 | --- | --- |
 | [`Sbm/Common/Basic/`](Sbm/Common/Basic) | general mathematics that the papers share, in Mathlib's namespaces |
 | [`Sbm/Common/External/`](Sbm/Common/External) | the results that the papers cite, one directory per source |
-| `Sbm/<Paper>/` | each paper's library, in the namespace `<Paper>` |
-| `palomar/<Paper>/` | each paper's Palomar submission: its Challenge, its Solution, `comparator.json` |
-| `docs/<Paper>/` | each paper's documents |
 
 ## Building
 

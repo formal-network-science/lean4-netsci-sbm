@@ -28,11 +28,9 @@ import all NetworkScience.Multigraph.Configuration
 import all NetworkScience.Multigraph.Directed
 import all NetworkScience.Partition.Basic
 import all NetSciCommunityDetection
-import all Peixoto2014Hierarchical.Solution
 import all Sbm.Common.Basic.Analysis.SpecialFunctions.LogTangent
 import all Sbm.Common.Basic.Probability.Gamma
 import all Sbm.Common.Basic.Probability.PoissonPi
-import all Sbm.Peixoto2014Hierarchical.Defs
 
 /-!
 # Axiom and dependency audit
@@ -86,8 +84,7 @@ meta def standardAxioms : List Name := [``propext, ``Classical.choice, ``Quot.so
 /-- Whether `m` is a module of the libraries: under the root `Sbm` (`Common/` and every paper's
 library), a paper's Solution, or a library this repository requires. -/
 meta def isLibraryModule (m : Name) : Bool :=
-  (`Sbm).isPrefixOf m || (`NetworkScience).isPrefixOf m || (`NetSciCommunityDetection).isPrefixOf m ||
-    [`Peixoto2014Hierarchical.Solution].contains m
+  (`Sbm).isPrefixOf m || (`NetworkScience).isPrefixOf m || (`NetSciCommunityDetection).isPrefixOf m
 
 /-- The constants declared in the library. -/
 meta def libraryConstants (env : Environment) : NameSet := Id.run do

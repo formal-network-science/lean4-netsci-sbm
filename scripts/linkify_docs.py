@@ -48,36 +48,31 @@ NAMESPACES = []
 # names that paper's declaration; the first namespace that declares a name wins, and the longest
 # directory that contains the document is used. Example:
 # {'docs/PaperA': ['PaperA', 'PaperAChallenge'], 'docs/PaperB': ['PaperB', 'PaperBChallenge']}.
-NAMESPACES_BY_DIR = {f'docs/{p}': [p, f'{p}Challenge'] for p in
-                     ['Peixoto2014Hierarchical']}
+NAMESPACES_BY_DIR = {}
 # Top-level module names of the project: a code span naming such a module links to its file. With
 # one paper, every module is under `PaperName`: the library's (`PaperName.Main`,
 # `PaperName.Basic.…`) and the Challenge and the Solution (`PaperName.Challenge`,
 # `PaperName.Solution`). With several papers, the project's root and every paper's name (the root
 # of its Challenge and Solution): ('ProjectName', 'PaperA', 'PaperB').
-MODULE_ROOTS = ('Sbm',
-                'Peixoto2014Hierarchical')
+MODULE_ROOTS = ('Sbm',)
 # The module whose declarations win when a name is declared in several modules: the Challenge,
 # whose theorems the Solution restates. With several papers, a tuple of modules, one per paper
 # (each Challenge repeats its own paper's definitions): ('PaperA.Challenge', 'PaperB.Challenge').
 # In a package with Palomar entries, the library's definitions first, then the Challenges; the
 # first module of the tuple that declares a name wins.
-PREFERRED_MODULE = tuple(f'{p}.Challenge' for p in
-                         ['Peixoto2014Hierarchical'])
+PREFERRED_MODULE = ()
 # The source directory of each module root whose `lean_lib` has a `srcDir` other than the
 # repository root: the Challenges and Solutions are in `palomar/`. With several papers, one entry
 # per paper: {'PaperA': 'palomar', 'PaperB': 'palomar'}. A root can have modules in both places
 # (with one paper, `PaperName.Challenge` in `palomar/` and `PaperName.Main` at the root): a module
 # is looked for in its root's source directory first, then at the repository root.
-SOURCE_DIRS = {p: 'palomar' for p in ['Peixoto2014Hierarchical']}
+SOURCE_DIRS = {}
 # Directories, besides the document's own and the repository root, against which the paths in the
 # documents of a given directory are resolved: a code span `REPORT.md` in the README names
 # `docs/PaperName/REPORT.md`, and `Challenge.lean` names `palomar/PaperName/Challenge.lean`. With
 # several papers, give each paper's document directory its own Palomar directory, and the umbrella
 # README none: {'': ['.github/workflows'], 'docs/PaperA': ['palomar/PaperA'], …}.
-PATH_BASES = {'': ['.github/workflows'],
-              **{f'docs/{p}': [f'palomar/{p}'] for p in
-                 ['Peixoto2014Hierarchical']}}
+PATH_BASES = {'': ['.github/workflows']}
 # Paths that are never linked, whether or not git ignores them: the working notes, which are not
 # published. Any other path that git ignores is not linked either.
 PRIVATE = ('notes',)

@@ -22,18 +22,13 @@ jobs:
       - uses: actions/checkout@v7
       - uses: leanprover/lean-action@v1
       # The audit sees a module's proofs only through its own `import all` line: every module of
-      # Sbm/ and every paper's Solution in palomar/, but no Challenge (it holds a copy of its
-      # paper's definitions).
+      # Sbm/.
       - name: Check that the audit imports every module of the libraries
         run: >-
-          diff <({ find Sbm -name '*.lean'; cd palomar && find . -name Solution.lean; }
-          | sed 's#^\./##; s/\.lean$//; s#/#.#g' | sort)
-          <(grep -E '^import all (Sbm|Peixoto2014Hierarchical)\.'
-          scripts/Audit.lean | sed 's/^import all //' | sort)
+          diff <(find Sbm -name '*.lean' | sed 's/\.lean$//; s#/#.#g' | sort)
+          <(grep -E '^import all Sbm\.' scripts/Audit.lean | sed 's/^import all //' | sort)
       - name: Audit axioms and dependencies
         run: lake env lean scripts/Audit.lean
-      - name: Check that the Challenges' copies of the shared definitions are current
-        run: python3 scripts/sync_challenge_defs.py --check
       - name: Check that the documentation's links to the code are current
         run: python3 scripts/linkify_docs.py --check
       - name: Check the Markdown tables

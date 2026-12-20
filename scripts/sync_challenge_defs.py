@@ -29,8 +29,7 @@ CHALLENGE = 'palomar/PaperName/Challenge.lean'
 #   PAIRS = [('ProjectName/PaperA/Defs.lean', 'palomar/PaperA/Challenge.lean'),
 #            ('ProjectName/PaperB/Defs.lean', 'palomar/PaperB/Challenge.lean')]
 # When PAIRS is empty, the single pair (DEFS, CHALLENGE) is used.
-PAIRS = [(f'Sbm/{p}/Defs.lean', f'palomar/{p}/Challenge.lean')
-         for p in ['Peixoto2014Hierarchical']]
+PAIRS = []
 # The marker lines around the shared block, in both files.
 BEGIN = '-- BEGIN SHARED DEFINITIONS\n'
 END = '-- END SHARED DEFINITIONS\n'

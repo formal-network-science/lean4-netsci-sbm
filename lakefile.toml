@@ -2,10 +2,7 @@ name = "Sbm"
 version = "0.1.0"
 keywords = ["math", "network-science"]
 description = "Lean 4 formalizations of the papers on the stochastic block model of graph-tool's framework"
-defaultTargets = [
-  "Common", "Peixoto2014Hierarchical",
-  "Palomar",
-]
+defaultTargets = ["Common"]
 
 [leanOptions]
 pp.unicode.fun = true
@@ -29,28 +26,11 @@ name = "mathlib"
 scope = "leanprover-community"
 rev = "v4.37.0-rc1"
 
-# Every module of the project is in Sbm/, but the papers' Challenges and Solutions, which are in
-# palomar/ (lean4-netsci, docs/CONVENTIONS.md, Sections 2 and 3). Lake fails on a glob whose
-# directory, or a root whose file, does not exist.
+# Every module of the project is in Sbm/ (lean4-netsci, docs/CONVENTIONS.md, Sections 2 and 3).
+# Lake fails on a glob whose directory does not exist.
 
 # The code that the papers share: general mathematics in Sbm/Common/Basic/, and the results they
 # cite in Sbm/Common/External/. It imports no paper's library.
 [[lean_lib]]
 name = "Common"
 globs = ["Sbm.Common.+"]
-
-# The library of Peixoto2014Hierarchical, in the namespace Peixoto2014Hierarchical, with the
-# definitions of its Challenge in Sbm/Peixoto2014Hierarchical/Defs.lean.
-[[lean_lib]]
-name = "Peixoto2014Hierarchical"
-globs = ["Sbm.Peixoto2014Hierarchical.+"]
-
-# Each paper's Challenge and Solution, the modules <Paper>.Challenge and <Paper>.Solution of the
-# source directory palomar/ (Comparator: palomar/<Paper>/comparator.json). Declared last: Lake
-# gives a module to the last library whose patterns match it.
-[[lean_lib]]
-name = "Palomar"
-srcDir = "palomar"
-roots = [
-  "Peixoto2014Hierarchical.Challenge", "Peixoto2014Hierarchical.Solution",
-]
