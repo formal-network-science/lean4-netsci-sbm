@@ -701,8 +701,7 @@ theorem equation12 (A : Fin n → Fin n → ℕ) (g : Fin n → Fin K) (r : Fin 
 
 /-- **Equation (13)** (`karrer2011:eq:13`): with the null model `P_ij = k_i k_j / 2m`, the
 modularity is `∑_r [p_K(r, r) - p_degree(r, r)]`. -/
-theorem equation13 {A : Fin n → Fin n → ℕ} (hA : IsAdj A) (hm : 0 < numEdges A)
-    (g : Fin n → Fin K) :
+theorem equation13 {A : Fin n → Fin n → ℕ}     (g : Fin n → Fin K) :
     modularity A g (fun i j => (degree A i : ℝ) * degree A j / (2 * numEdges A)) =
       ∑ r, (edgeEndDist A g r r -
         (groupDegree A g r : ℝ) / (2 * numEdges A) * (groupDegree A g r / (2 * numEdges A))) := by
