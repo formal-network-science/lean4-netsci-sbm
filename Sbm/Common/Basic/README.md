@@ -1,8 +1,9 @@
 # General mathematics
 
 Lemmas that say nothing about network science, filed by field as Mathlib files them
-(`Combinatorics/`, `Probability/`, … in `Sbm/Basic/`) and named as Mathlib would name
-them, so that they can be contributed to Mathlib. They import only Mathlib.
+(`Combinatorics/`, `Probability/`, … in `Sbm/Common/Basic/`) and named as Mathlib would name
+them, so that they can be contributed to Mathlib. They import only Mathlib. Every paper of this
+repository may use them.
 
 Before adding one, search Mathlib and lean4-netsci (`NetworkScience/ForMathlib/`): a lemma that a
 second repository of the collection needs moves up the tree, to the lowest hub above both

@@ -1,0 +1,12 @@
+{
+  "challenge_module": "Peixoto2012.Challenge",
+  "solution_module": "Peixoto2012.Solution",
+  "theorem_names": [],
+  "definition_names": [],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ],
+  "enable_nanoda": true
+}

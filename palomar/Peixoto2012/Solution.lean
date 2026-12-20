@@ -1,6 +1,6 @@
 module
 
-public import Sbm.Defs
+public import Sbm.Peixoto2012.Defs
 
 /-! # Peixoto 2012: the proofs of the statements of record
 

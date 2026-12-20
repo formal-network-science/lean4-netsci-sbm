@@ -10,3 +10,6 @@ The definitions that the Challenge states its theorems with, between the markers
 This module imports exactly what the Challenge imports: Lean, Mathlib, and nothing from this
 project, from `NetworkScience` or from any other repository of the collection. The library proves
 that these definitions agree with those of `NetworkScience` that it uses. -/
+
+-- BEGIN SHARED DEFINITIONS
+-- END SHARED DEFINITIONS

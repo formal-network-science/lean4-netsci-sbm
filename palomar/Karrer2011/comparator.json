@@ -1,0 +1,12 @@
+{
+  "challenge_module": "Karrer2011.Challenge",
+  "solution_module": "Karrer2011.Solution",
+  "theorem_names": [],
+  "definition_names": [],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ],
+  "enable_nanoda": true
+}

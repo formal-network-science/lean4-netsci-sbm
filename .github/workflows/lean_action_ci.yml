@@ -21,12 +21,10 @@ jobs:
           df -h /
       - uses: actions/checkout@v7
       - uses: leanprover/lean-action@v1
-      # formalize-math-paper adds its checks here (its assets/lean_action_ci.yml), with its
-      # `ProjectName` the root Sbm
-      # and its `PaperName` the paper Peixoto2012:
-      # the audit of every module of Sbm/,
-      # of palomar/Peixoto2012/Solution.lean
-      # and of the libraries this repository requires (lean4-netsci, docs/CONVENTIONS.md,
-      # Section 3); the route check of docs/Peixoto2012/paper_routes.tsv;
-      # the copy of Sbm/Defs.lean
-      # in palomar/Peixoto2012/Challenge.lean; the links and the tables.
+      # formalize-math-paper adds its checks here (its assets/lean_action_ci.yml and
+      # references/multi-paper.md, Section 8), with its `ProjectName` the root Sbm and each paper
+      # of palomar/ as a `PaperName`: the audit of every module of Sbm/, of each paper's
+      # palomar/<Paper>/Solution.lean and of the libraries this repository requires
+      # (lean4-netsci, docs/CONVENTIONS.md, Section 3); the route check of each paper's
+      # docs/<Paper>/paper_routes.tsv; the copy of each Sbm/<Paper>/Defs.lean in
+      # palomar/<Paper>/Challenge.lean; the links and the tables.

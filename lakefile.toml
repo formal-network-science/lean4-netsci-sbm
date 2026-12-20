@@ -1,8 +1,11 @@
 name = "Sbm"
 version = "0.1.0"
 keywords = ["math", "network-science"]
-description = "A Lean 4 formalization of Peixoto 2012, Entropy of stochastic blockmodel ensembles"
-defaultTargets = ["Sbm", "Palomar"]
+description = "Lean 4 formalizations of the papers on the stochastic block model of graph-tool's framework"
+defaultTargets = [
+  "Common", "Peixoto2012", "Karrer2011", "Peixoto2017", "Zhang2020", "Peixoto2014Hierarchical",
+  "Palomar",
+]
 
 [leanOptions]
 pp.unicode.fun = true
@@ -15,7 +18,7 @@ name = "NetworkScience"
 git = "https://github.com/formal-network-science/lean4-netsci"
 rev = "bd5e5c2baecf29c00ca4c148df9d35da51073fdf"
 
-# The hub of this paper: Community detection.
+# The hub of these papers: Community detection.
 [[require]]
 name = "NetSciCommunityDetection"
 git = "https://github.com/formal-network-science/lean4-netsci-community-detection"
@@ -26,22 +29,56 @@ name = "mathlib"
 scope = "leanprover-community"
 rev = "v4.37.0-rc1"
 
-# Every module of the project is in Sbm/, but its Challenge and its Solution, which are in
+# Every module of the project is in Sbm/, but the papers' Challenges and Solutions, which are in
 # palomar/ (lean4-netsci, docs/CONVENTIONS.md, Sections 2 and 3). Lake fails on a glob whose
 # directory, or a root whose file, does not exist.
 
-# The paper's library, in the namespace Peixoto2012: general mathematics in Sbm/Basic/, the
-# results the paper cites in Sbm/External/, the definitions of the Challenge in
-# Sbm/Defs.lean, and the paper's sections.
+# The code that the papers share: general mathematics in Sbm/Common/Basic/, and the results they
+# cite in Sbm/Common/External/. It imports no paper's library.
 [[lean_lib]]
-name = "Sbm"
-globs = ["Sbm.+"]
+name = "Common"
+globs = ["Sbm.Common.+"]
 
-# The paper's Challenge and Solution, the modules Peixoto2012.Challenge and Peixoto2012.Solution of
-# the source directory palomar/ (Comparator: palomar/Peixoto2012/comparator.json). Declared last:
-# Lake gives a module to the last library whose patterns match it, and the glob above matches
-# these names when the paper's name is the root.
+# The library of Peixoto2012, in the namespace Peixoto2012, with the definitions of its Challenge
+# in Sbm/Peixoto2012/Defs.lean.
+[[lean_lib]]
+name = "Peixoto2012"
+globs = ["Sbm.Peixoto2012.+"]
+
+# The library of Karrer2011, in the namespace Karrer2011, with the definitions of its Challenge in
+# Sbm/Karrer2011/Defs.lean.
+[[lean_lib]]
+name = "Karrer2011"
+globs = ["Sbm.Karrer2011.+"]
+
+# The library of Peixoto2017, in the namespace Peixoto2017, with the definitions of its Challenge
+# in Sbm/Peixoto2017/Defs.lean.
+[[lean_lib]]
+name = "Peixoto2017"
+globs = ["Sbm.Peixoto2017.+"]
+
+# The library of Zhang2020, in the namespace Zhang2020, with the definitions of its Challenge in
+# Sbm/Zhang2020/Defs.lean.
+[[lean_lib]]
+name = "Zhang2020"
+globs = ["Sbm.Zhang2020.+"]
+
+# The library of Peixoto2014Hierarchical, in the namespace Peixoto2014Hierarchical, with the
+# definitions of its Challenge in Sbm/Peixoto2014Hierarchical/Defs.lean.
+[[lean_lib]]
+name = "Peixoto2014Hierarchical"
+globs = ["Sbm.Peixoto2014Hierarchical.+"]
+
+# Each paper's Challenge and Solution, the modules <Paper>.Challenge and <Paper>.Solution of the
+# source directory palomar/ (Comparator: palomar/<Paper>/comparator.json). Declared last: Lake
+# gives a module to the last library whose patterns match it.
 [[lean_lib]]
 name = "Palomar"
 srcDir = "palomar"
-roots = ["Peixoto2012.Challenge", "Peixoto2012.Solution"]
+roots = [
+  "Peixoto2012.Challenge", "Peixoto2012.Solution",
+  "Karrer2011.Challenge", "Karrer2011.Solution",
+  "Peixoto2017.Challenge", "Peixoto2017.Solution",
+  "Zhang2020.Challenge", "Zhang2020.Solution",
+  "Peixoto2014Hierarchical.Challenge", "Peixoto2014Hierarchical.Solution",
+]
