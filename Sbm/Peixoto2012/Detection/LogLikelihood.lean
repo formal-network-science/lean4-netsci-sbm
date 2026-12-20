@@ -57,6 +57,114 @@ noncomputable def softSimpleClassicalTrunc {K : Type*} [Fintype K] (L : ℕ) (κ
       ∑ l ∈ range L, (e r s / (rowSum e r * rowSum e s)) ^ (l + 2) *
         degreeMoment κ n r (l + 2) * degreeMoment κ n s (l + 2) / ((l + 1) * (l + 2))
 
+omit [DecidableEq V] in
+/-- `∑_rs f_rs ∑_{i ∈ r} ∑_{j ∈ s} g_ij = ∑_ij f_{b_i b_j} g_ij`: a sum over pairs of vertices
+grouped by the pair of their blocks. -/
+private theorem ll_regroup (b : V → β) (g : V → V → ℝ) (f : β → β → ℝ) :
+    ∑ r, ∑ s, f r s * ∑ i, ∑ j, (if b i = r ∧ b j = s then g i j else 0) =
+      ∑ i, ∑ j, f (b i) (b j) * g i j := by
+  simp only [mul_sum]
+  calc ∑ r, ∑ s, ∑ i, ∑ j, f r s * (if b i = r ∧ b j = s then g i j else 0)
+      = ∑ r, ∑ i, ∑ s, ∑ j, f r s * (if b i = r ∧ b j = s then g i j else 0) :=
+        sum_congr rfl fun _ _ => sum_comm
+    _ = ∑ r, ∑ i, ∑ j, ∑ s, f r s * (if b i = r ∧ b j = s then g i j else 0) :=
+        sum_congr rfl fun _ _ => sum_congr rfl fun _ _ => sum_comm
+    _ = ∑ i, ∑ r, ∑ j, ∑ s, f r s * (if b i = r ∧ b j = s then g i j else 0) := sum_comm
+    _ = ∑ i, ∑ j, ∑ r, ∑ s, f r s * (if b i = r ∧ b j = s then g i j else 0) :=
+        sum_congr rfl fun _ _ => sum_comm
+    _ = ∑ i, ∑ j, f (b i) (b j) * g i j := by
+        refine sum_congr rfl fun i _ => sum_congr rfl fun j _ => ?_
+        rw [Fintype.sum_eq_single (b i), Fintype.sum_eq_single (b j)]
+        · simp
+        · intro s hs; simp [Ne.symm hs]
+        · intro r hr; exact sum_eq_zero fun s _ => by simp [Ne.symm hr]
+
+omit [DecidableEq V] [Fintype β] in
+/-- The block counts as a real double sum. -/
+private theorem ll_blockEdges_cast (A : V → V → ℕ) (b : V → β) (r s : β) :
+    (blockEdges b A r s : ℝ) = ∑ i, ∑ j, if b i = r ∧ b j = s then (A i j : ℝ) else 0 := by
+  simp [blockEdges, Nat.cast_sum, Nat.cast_ite]
+
+omit [DecidableEq V] in
+/-- `∑_rs e_rs = ∑_i k_i`. -/
+private theorem ll_sum_blockEdges (A : V → V → ℕ) (b : V → β) :
+    ∑ r, ∑ s, (blockEdges b A r s : ℝ) = ∑ i, (matrixDegree A i : ℝ) := by
+  have h := ll_regroup b (fun i j => (A i j : ℝ)) (fun _ _ => 1)
+  simp only [one_mul] at h
+  simp only [ll_blockEdges_cast, h, matrixDegree, Nat.cast_sum]
+
+omit [DecidableEq V] [Fintype β] in
+/-- `n_r = #{i | b_i = r}`. -/
+private theorem ll_blockSize_eq (b : V → β) (r : β) : blockSize b r = #{i | b i = r} := by
+  rw [blockSize, Nat.card_eq_fintype_card, Fintype.card_subtype]
+
+section Relabel
+
+variable {γ : Type*} [Fintype γ] [DecidableEq γ] {f : β → γ}
+
+omit [DecidableEq V] [Fintype β] [Fintype γ] in
+private theorem ll_blockEdges_comp (A : V → V → ℕ) (b : V → β) (hf : Function.Injective f)
+    (r s : β) : blockEdges (fun i => f (b i)) A (f r) (f s) = blockEdges b A r s := by
+  simp [blockEdges, hf.eq_iff]
+
+omit [DecidableEq V] [Fintype β] [DecidableEq β] [Fintype γ] in
+private theorem ll_blockEdges_comp_left (A : V → V → ℕ) (b : V → β) {t : γ}
+    (ht : t ∉ Set.range f) (u : γ) : blockEdges (fun i => f (b i)) A t u = 0 := by
+  refine sum_eq_zero fun i _ => sum_eq_zero fun j _ => ite_eq_right fun h => ht ⟨b i, h.1⟩
+
+omit [DecidableEq V] [Fintype β] [DecidableEq β] [Fintype γ] in
+private theorem ll_blockEdges_comp_right (A : V → V → ℕ) (b : V → β) {u : γ}
+    (hu : u ∉ Set.range f) (t : γ) : blockEdges (fun i => f (b i)) A t u = 0 := by
+  refine sum_eq_zero fun i _ => sum_eq_zero fun j _ => ite_eq_right fun h => hu ⟨b j, h.2⟩
+
+omit [DecidableEq V] [Fintype β] [Fintype γ] in
+private theorem ll_blockSize_comp (b : V → β) (hf : Function.Injective f) (r : β) :
+    blockSize (fun i => f (b i)) (f r) = blockSize b r := by
+  simp [ll_blockSize_eq, hf.eq_iff]
+
+omit [DecidableEq V] [Fintype β] [DecidableEq β] [Fintype γ] in
+private theorem ll_blockSize_comp_of_not_mem (b : V → β) {t : γ} (ht : t ∉ Set.range f) :
+    blockSize (fun i => f (b i)) t = 0 := by
+  rw [ll_blockSize_eq, card_eq_zero, filter_eq_empty_iff]
+  exact fun i _ h => ht ⟨b i, h⟩
+
+omit [DecidableEq β] [DecidableEq γ] in
+/-- A double sum over `γ` of a function that vanishes off `f(β) × f(β)` is the double sum over
+`β` of its values at the images. -/
+private theorem ll_sum_sum_comp (hf : Function.Injective f) (T : γ → γ → ℝ)
+    (hT : ∀ t u, (t ∉ Set.range f ∨ u ∉ Set.range f) → T t u = 0) :
+    ∑ t, ∑ u, T t u = ∑ r, ∑ s, T (f r) (f s) := by
+  rw [← Fintype.sum_of_injective f hf (fun r => ∑ u, T (f r) u) (fun t => ∑ u, T t u)
+    (fun t ht => sum_eq_zero fun u _ => hT t u (Or.inl ht)) (fun _ => rfl)]
+  refine sum_congr rfl fun r _ => ?_
+  exact (Fintype.sum_of_injective f hf _ _ (fun u hu => hT _ u (Or.inr hu)) (fun _ => rfl)).symm
+
+omit [DecidableEq V] in
+/-- The log-likelihood (60) is unchanged by an injective relabelling of the blocks. -/
+private theorem ll_logLikelihood_comp (A : V → V → ℕ) (b : V → β) (hf : Function.Injective f)
+    (L : ℕ) : logLikelihood A (fun i => f (b i)) L = logLikelihood A b L := by
+  have hE := ll_blockEdges_comp A b hf
+  have hN := ll_blockSize_comp b hf
+  have hD : ∀ r, partitionBlockDegree A (fun i => f (b i)) (f r) = partitionBlockDegree A b r :=
+    fun r => by
+      unfold partitionBlockDegree
+      rw [← Fintype.sum_of_injective f hf (fun s => (blockEdges b A r s : ℝ))
+        (fun u => (blockEdges (fun i => f (b i)) A (f r) u : ℝ))
+        (fun u hu => by simp [ll_blockEdges_comp_right A b hu]) (fun s => by rw [hE])]
+  have hM : ∀ r j, blockDegreeMoment A (fun i => f (b i)) (f r) j = blockDegreeMoment A b r j :=
+    fun r j => by simp [blockDegreeMoment, hN, hf.eq_iff]
+  unfold logLikelihood
+  rw [ll_sum_sum_comp hf, ll_sum_sum_comp hf]
+  · simp only [hE, hN, hD, hM]
+  · rintro t u (h | h)
+    · simp [ll_blockSize_comp_of_not_mem b h]
+    · simp [ll_blockSize_comp_of_not_mem b h]
+  · rintro t u (h | h)
+    · simp [ll_blockEdges_comp_left A b h]
+    · simp [ll_blockEdges_comp_right A b h]
+
+end Relabel
+
 /-- **Eq. (60)** (`eq:L`), its derivation from Eq. (16): with the expected degrees equal to the
 degrees (refined blocks `(r, k)`, `k ≤ D`), `L(G | {b_i}) = -2 S_16 + c(G)` with
 `c(G) = ∑_i k_i - 2 ∑_i k_i ln k_i`, which depends on the degrees only. The paper writes
@@ -67,7 +175,47 @@ theorem equation60 (A : V → V → ℕ) (b : V → β) (L D : ℕ) (hD : ∀ i,
           (fun a => (#{i | b i = a.1 ∧ matrixDegree A i = a.2} : ℝ))
           (fun r s => (blockEdges b A r s : ℝ)) +
         (∑ i, (matrixDegree A i : ℝ) - 2 * ∑ i, (matrixDegree A i : ℝ) * log (matrixDegree A i)) := by
-  sorry
+  -- a sum over the degrees `k ≤ D` weighted by the refined sizes is a sum over the vertices
+  have hfib : ∀ (P : V → Prop) [DecidablePred P] (F : ℕ → ℝ),
+      ∑ k : Fin (D + 1), (#{i | P i ∧ matrixDegree A i = k} : ℝ) * F k =
+        ∑ i with P i, F (matrixDegree A i) := by
+    intro P _ F
+    let g : V → Fin (D + 1) := fun i => ⟨matrixDegree A i, Nat.lt_succ_of_le (hD i)⟩
+    rw [← sum_fiberwise ({i | P i} : Finset V) g]
+    refine sum_congr rfl fun k _ => ?_
+    rw [filter_filter]
+    have hset : univ.filter (fun i => P i ∧ g i = k) =
+        univ.filter (fun i => P i ∧ matrixDegree A i = k) := by
+      ext i; simp [g, Fin.ext_iff]
+    rw [hset, sum_congr rfl (g := fun _ => F k), sum_const, nsmul_eq_mul]
+    intro i hi
+    rw [(mem_filter.1 hi).2.2]
+  -- `n_r` and `⟨k^j⟩_r` of the refined sizes are those of the partition
+  have hcoarse : ∀ r, coarseSize (fun a : β × Fin (D + 1) =>
+      (#{i | b i = a.1 ∧ matrixDegree A i = a.2} : ℝ)) r = blockSize b r := by
+    intro r
+    have h := hfib (fun i => b i = r) (fun _ => 1)
+    simp only [mul_one] at h
+    rw [coarseSize, h, ll_blockSize_eq]
+    simp
+  have hmom : ∀ r j, degreeMoment (fun k : Fin (D + 1) => (k : ℝ)) (fun a : β × Fin (D + 1) =>
+      (#{i | b i = a.1 ∧ matrixDegree A i = a.2} : ℝ)) r j = blockDegreeMoment A b r j := by
+    intro r j
+    have h := hfib (fun i => b i = r) (fun d => (d : ℝ) ^ j)
+    rw [degreeMoment, hcoarse, blockDegreeMoment, ← h]
+  -- `∑_k N_k k ln k = ∑_i k_i ln k_i`
+  have hN : ∑ k : Fin (D + 1), (∑ r, (#{i | b i = r ∧ matrixDegree A i = k} : ℝ)) * (k : ℝ) *
+      log (k : ℝ) = ∑ i, (matrixDegree A i : ℝ) * log (matrixDegree A i) := by
+    simp only [sum_mul]
+    rw [sum_comm, ← sum_fiberwise univ b]
+    refine sum_congr rfl fun r _ => ?_
+    have h := hfib (fun i => b i = r) (fun d => (d : ℝ) * log d)
+    simp only [← mul_assoc] at h
+    exact h
+  simp only [softSimpleClassicalTrunc, logLikelihood, hcoarse, hmom]
+  rw [hN, ll_sum_blockEdges]
+  simp only [rowSum, partitionBlockDegree]
+  ring
 
 /-- With `L = 0` (`claim:L0_karrer`), Eq. (60) is the objective of Karrer and Newman,
 `∑_rs e_rs ln (e_rs / (e_r e_s))`. -/
@@ -75,25 +223,30 @@ theorem L0_karrer (A : V → V → ℕ) (b : V → β) :
     logLikelihood A b 0 =
       ∑ r, ∑ s, (blockEdges b A r s : ℝ) *
         log (blockEdges b A r s / (partitionBlockDegree A b r * partitionBlockDegree A b s)) := by
-  sorry
+  simp [logLikelihood]
 
 /-- The maximum of `L` does not decrease with `B` (`claim:L_monotone_B`): a partition into `B`
 blocks is a partition into `B + 1` blocks with an empty block, with the same log-likelihood. -/
 theorem L_monotone_B (A : V → V → ℕ) {B : ℕ} (b : V → Fin B) (L : ℕ) :
-    logLikelihood A (fun i => Fin.castSucc (b i)) L = logLikelihood A b L := by
-  sorry
+    logLikelihood A (fun i => Fin.castSucc (b i)) L = logLikelihood A b L :=
+  ll_logLikelihood_comp A b (Fin.castSucc_injective B) L
 
 /-- With one vertex per block, the block counts are the adjacency matrix (`claim:L_monotone_B`). -/
 theorem L_extreme (A : V → V → ℕ) {b : V → β} (hb : Function.Injective b) (i j : V) :
     blockEdges b A (b i) (b j) = A i j := by
-  sorry
+  unfold blockEdges
+  simp only [hb.eq_iff]
+  rw [Fintype.sum_eq_single i, Fintype.sum_eq_single j]
+  · simp
+  · intro j' hj; simp [hj]
+  · intro i' hi; exact sum_eq_zero fun j' _ => by simp [hi]
 
 /-- Relabelling the blocks leaves the log-likelihood unchanged (`claim:label_swap`): in
 particular the swaps `(r, d) ↔ (s, d)` of the auxiliary partition give equivalent block
 structures. -/
 theorem label_swap (A : V → V → ℕ) (b : V → β) (σ : Equiv.Perm β) (L : ℕ) :
-    logLikelihood A (fun i => σ (b i)) L = logLikelihood A b L := by
-  sorry
+    logLikelihood A (fun i => σ (b i)) L = logLikelihood A b L :=
+  ll_logLikelihood_comp A b σ.injective L
 
 /-- With blocks of vertices of a single degree (`claim:degree_blocks_exact`, Sec. VI B), the
 classical limit (15) reproduces the block counts, `e_rs n_r n_s κ_r κ_s / (e_r e_s) = e_rs`, and
@@ -108,14 +261,63 @@ theorem degree_blocks_exact {n κ : β → ℝ} {e : β → β → ℝ} (hn : �
           (1 / 2) * ∑ r, ∑ s, n r * n s *
             ∑' l : ℕ, (e r s / (rowSum e r * rowSum e s)) ^ (l + 2) *
               κ r ^ (l + 2) * κ s ^ (l + 2) / ((l + 1) * (l + 2)) := by
-  sorry
+  have hrow0 : ∀ r, rowSum e r ≠ 0 := fun r => by rw [hrow]; exact (mul_pos (hκ r) (hn r)).ne'
+  -- with `e_r = κ_r n_r`, `e_rs κ_r κ_s / (e_r e_s) = e_rs / (n_r n_s)`
+  have hx : ∀ r s, e r s / (rowSum e r * rowSum e s) * κ r * κ s = e r s / (n r * n s) := by
+    intro r s
+    rw [hrow, hrow]
+    have := (hn r).ne'; have := (hn s).ne'; have := (hκ r).ne'; have := (hκ s).ne'
+    field_simp
+  refine ⟨fun r s => ?_, ?_⟩
+  · rw [show e r s * n r * n s * κ r * κ s / (rowSum e r * rowSum e s) =
+      e r s / (rowSum e r * rowSum e s) * κ r * κ s * (n r * n s) by ring, hx]
+    exact div_mul_cancel₀ _ (mul_pos (hn r) (hn s)).ne'
+  · -- each term of (10), expanded with the series (4)
+    have hterm : ∀ r s, n r * n s * binEntropy (e r s / (n r * n s)) =
+        e r s - e r s * log (e r s / (rowSum e r * rowSum e s)) - e r s * log (κ r) -
+          e r s * log (κ s) - n r * n s * ∑' l : ℕ, (e r s / (rowSum e r * rowSum e s)) ^ (l + 2) *
+            κ r ^ (l + 2) * κ s ^ (l + 2) / ((l + 1) * (l + 2)) := by
+      intro r s
+      have hnn := mul_pos (hn r) (hn s)
+      have h0 : 0 ≤ e r s / (n r * n s) := div_nonneg (he0 r s) hnn.le
+      have h1 : e r s / (n r * n s) ≤ 1 := (div_le_one hnn).2 (hle r s)
+      have hseries : ∑' l : ℕ, (e r s / (rowSum e r * rowSum e s)) ^ (l + 2) * κ r ^ (l + 2) *
+          κ s ^ (l + 2) / ((l + 1) * (l + 2)) =
+            ∑' l : ℕ, (e r s / (n r * n s)) ^ (l + 2) / ((l + 1) * (l + 2)) := by
+        congr 1; funext l; rw [← hx r s, mul_pow, mul_pow]
+      rw [equation4 h0 h1, hseries]
+      rcases (he0 r s).eq_or_lt with h | h
+      · rw [← h]; simp
+      · have hq : e r s / (rowSum e r * rowSum e s) ≠ 0 :=
+          div_ne_zero h.ne' (mul_ne_zero (hrow0 r) (hrow0 s))
+        have hlog : log (e r s / (n r * n s)) =
+            log (e r s / (rowSum e r * rowSum e s)) + log (κ r) + log (κ s) := by
+          rw [← hx r s, log_mul (mul_ne_zero hq (hκ r).ne') (hκ s).ne', log_mul hq (hκ r).ne']
+        have hmul : n r * n s * (e r s / (n r * n s)) = e r s := mul_div_cancel₀ _ hnn.ne'
+        rw [hlog]
+        linear_combination
+          (1 - (log (e r s / (rowSum e r * rowSum e s)) + log (κ r) + log (κ s))) * hmul
+    -- `∑_rs e_rs ln κ_r = ∑_rs e_rs ln κ_s = ∑_r n_r κ_r ln κ_r`, by the symmetry of `e`
+    have hA : ∑ r, ∑ s, e r s * log (κ r) = ∑ r, n r * κ r * log (κ r) := by
+      refine sum_congr rfl fun r _ => ?_
+      rw [← sum_mul, show ∑ s, e r s = rowSum e r from rfl, hrow]
+      ring
+    have hB : ∑ r, ∑ s, e r s * log (κ s) = ∑ r, n r * κ r * log (κ r) := by
+      rw [sum_comm]
+      refine sum_congr rfl fun s _ => ?_
+      rw [← sum_mul, show ∑ r, e r s = rowSum e s from sum_congr rfl fun r _ => hsymm r s, hrow]
+      ring
+    unfold softSimpleEntropy
+    simp only [hterm, sum_sub_distrib]
+    rw [hA, hB]
+    ring
 
 /-- The full degree-corrected model (`claim:param_count`, Sec. VI B): a symmetric matrix on the
 `B K` refined blocks has `B K (B K + 1) / 2` independent entries. -/
 theorem param_count (K : Type*) [Fintype K] [DecidableEq K] :
     Fintype.card (Sym2 (β × K)) =
       Fintype.card β * Fintype.card K * (Fintype.card β * Fintype.card K + 1) / 2 := by
-  sorry
+  rw [Sym2.card, Fintype.card_prod, Nat.choose_two_right, Nat.add_sub_cancel, mul_comm]
 
 /-- **Eq. (63)** (`eq:mi`): the mutual information `∑_xy p_xy ln (p_xy / (p_x p_y))` of a joint
 distribution `p` on `X × Y`. -/
@@ -130,6 +332,34 @@ theorem first_term_mi {e : β → β → ℝ} (hsymm : ∀ r s, e r s = e s r) (
     ∑ r, ∑ s, e r s * log (e r s / (rowSum e r * rowSum e s)) =
       (∑ r, ∑ s, e r s) *
         (mutualInformation (fun r s => e r s / ∑ t, ∑ u, e t u) - log (∑ r, ∑ s, e r s)) := by
-  sorry
+  obtain ⟨T, hT⟩ : ∃ T, T = ∑ r, ∑ s, e r s := ⟨_, rfl⟩
+  rw [← hT] at hE ⊢
+  -- the marginals of `p` are `e_r / 2E`, by the symmetry of `e`
+  have hrowp : ∀ r, ∑ s, e r s / T = rowSum e r / T := fun r => by
+    simp only [div_eq_mul_inv, ← sum_mul]; rfl
+  have hcolp : ∀ s, ∑ r, e r s / T = rowSum e s / T := fun s => by
+    simp only [div_eq_mul_inv, ← sum_mul]; congr 1; exact sum_congr rfl fun r _ => hsymm r s
+  have hterm : ∀ r s, T * (e r s / T * log (e r s / T / (rowSum e r / T * (rowSum e s / T)))) =
+      e r s * log (e r s / (rowSum e r * rowSum e s)) + e r s * log T := by
+    intro r s
+    rcases (he0 r s).eq_or_lt with h | h
+    · rw [← h]; simp
+    · have hr : 0 < rowSum e r :=
+        h.trans_le (single_le_sum (fun s _ => he0 r s) (mem_univ s))
+      have hs : 0 < rowSum e s := by
+        rw [hsymm] at h
+        exact h.trans_le (single_le_sum (fun r _ => he0 s r) (mem_univ r))
+      have heq : e r s / T / (rowSum e r / T * (rowSum e s / T)) =
+          T * (e r s / (rowSum e r * rowSum e s)) := by
+        field_simp
+      rw [heq, log_mul hE.ne' (div_pos h (mul_pos hr hs)).ne']
+      field_simp
+      ring
+  unfold mutualInformation
+  simp only [hrowp, hcolp]
+  rw [mul_sub, mul_sum]
+  simp only [mul_sum, hterm, sum_add_distrib, ← sum_mul]
+  rw [← hT]
+  ring
 
 end Peixoto2012
