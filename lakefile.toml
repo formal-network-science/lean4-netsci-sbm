@@ -1,8 +1,8 @@
-name = "Sbm"
+name = "NetSciSbm"
 version = "0.1.0"
 keywords = ["math", "network-science"]
-description = "Lean 4 formalizations of the papers on the stochastic block model of graph-tool's framework"
-defaultTargets = ["Common"]
+description = "What the formalizations of the papers on the stochastic block model share"
+defaultTargets = ["NetSciSbm"]
 
 [leanOptions]
 pp.unicode.fun = true
@@ -15,7 +15,7 @@ name = "NetworkScience"
 git = "https://github.com/formal-network-science/lean4-netsci"
 rev = "f30a273e667a811c7f18eae034a322fc6eee9eca"
 
-# The hub of these papers: Community detection.
+# The hub of the papers of this library's family: Community detection.
 [[require]]
 name = "NetSciCommunityDetection"
 git = "https://github.com/formal-network-science/lean4-netsci-community-detection"
@@ -26,11 +26,7 @@ name = "mathlib"
 scope = "leanprover-community"
 rev = "v4.37.0-rc1"
 
-# Every module of the project is in Sbm/ (lean4-netsci, docs/CONVENTIONS.md, Sections 2 and 3).
-# Lake fails on a glob whose directory does not exist.
-
-# The code that the papers share: general mathematics in Sbm/Common/Basic/, and the results they
-# cite in Sbm/Common/External/. It imports no paper's library.
+# Every module of this repository is under NetSciSbm/ (lean4-netsci, docs/CONVENTIONS.md).
 [[lean_lib]]
-name = "Common"
-globs = ["Sbm.Common.+"]
+name = "NetSciSbm"
+globs = ["NetSciSbm.*"]

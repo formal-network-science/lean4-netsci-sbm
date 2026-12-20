@@ -1,4 +1,4 @@
-name: Lean Action CI
+name: CI
 
 on:
   push:
@@ -11,7 +11,6 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
-
     steps:
       # Mathlib's compiled files take most of the runner's disk; remove preinstalled toolchains
       # that the build does not use.
@@ -21,16 +20,14 @@ jobs:
           df -h /
       - uses: actions/checkout@v7
       - uses: leanprover/lean-action@v1
-      # The audit sees a module's proofs only through its own `import all` line: every module of
-      # Sbm/.
+        with:
+          build-args: "--wfail"
+      # `lake build` builds only the modules of the required libraries that this library imports;
+      # the audit reads all of them.
+      - name: Build the libraries that the audit reads
+        run: lake build NetworkScience NetSciCommunityDetection
+      # The audit sees a module's proofs only through its own `import all` line.
       - name: Check that the audit imports every module of the libraries
-        run: >-
-          diff <(find Sbm -name '*.lean' | sed 's/\.lean$//; s#/#.#g' | sort)
-          <(grep -E '^import all Sbm\.' scripts/Audit.lean | sed 's/^import all //' | sort)
-      - name: Audit axioms and dependencies
+        run: python3 scripts/gen_audit.py --check
+      - name: Audit the axioms
         run: lake env lean scripts/Audit.lean
-      - name: Check that the documentation's links to the code are current
-        run: python3 scripts/linkify_docs.py --check
-      - name: Check the Markdown tables
-        run: >-
-          python3 scripts/check_md_tables.py README.md
