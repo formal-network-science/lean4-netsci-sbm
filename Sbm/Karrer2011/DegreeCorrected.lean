@@ -1,6 +1,7 @@
 module
 
 public import Sbm.Karrer2011.StandardSBM
+public import Sbm.Common.Basic.Analysis.SpecialFunctions.LogTangent
 
 /-! # Section III: the degree-corrected stochastic blockmodel
 
@@ -17,14 +18,6 @@ open MeasureTheory ProbabilityTheory Finset
 namespace Karrer2011
 
 variable {n K : ℕ}
-
-/-- `m_rs = m_sr` for a symmetric adjacency matrix. -/
-theorem dc_blockEdges_comm {A : Fin n → Fin n → ℕ} (hA : IsAdj A) (g : Fin n → Fin K)
-    (r s : Fin K) : blockEdges A g r s = blockEdges A g s r := by
-  unfold blockEdges
-  rw [Finset.sum_comm]
-  exact Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ =>
-    if_congr and_comm (hA.1 j i) rfl
 
 /-- `m_rs ≤ κ_r`: the stubs of group `r` include the `m_rs` stubs whose edges lead to group
 `s`. -/
@@ -44,18 +37,13 @@ theorem dc_groupDegree_pos_of_blockEdges_pos {A : Fin n → Fin n → ℕ} (hA :
     {g : Fin n → Fin K} {r s : Fin K} (h : 0 < blockEdges A g r s) :
     0 < groupDegree A g r ∧ 0 < groupDegree A g s := by
   refine ⟨h.trans_le (dc_blockEdges_le_groupDegree A g r s), ?_⟩
-  rw [dc_blockEdges_comm hA] at h
+  rw [blockEdges_symm hA] at h
   exact h.trans_le (dc_blockEdges_le_groupDegree A g s r)
 
 /-- A group of positive total degree has a vertex: `κ_r > 0` implies `n_r > 0`. -/
 theorem dc_groupSize_pos_of_groupDegree_pos {A : Fin n → Fin n → ℕ} {g : Fin n → Fin K}
     {r : Fin K} (h : 0 < groupDegree A g r) : 0 < groupSize g r :=
   Finset.card_pos.mpr (Finset.nonempty_of_sum_ne_zero h.ne')
-
-/-- The normalizer `∏_{i<j} A_ij! ∏_i 2^{A_ii/2} (A_ii/2)!` is positive. -/
-theorem dc_normalizer_pos (A : Fin n → Fin n → ℕ) : 0 < normalizer A :=
-  Nat.mul_pos (Finset.prod_pos fun _ _ => Finset.prod_pos fun _ _ => Nat.factorial_pos _)
-    (Finset.prod_pos fun _ _ => Nat.mul_pos (pow_pos two_pos _) (Nat.factorial_pos _))
 
 /-- `∑_j θ_j F(g_j) = ∑_s F(s) ∑_j θ_j δ_{g_j,s}`. -/
 theorem dc_sum_mul_comp (θ : Fin n → ℝ) (g : Fin n → Fin K) (F : Fin K → ℝ) :
@@ -130,7 +118,7 @@ theorem dc_sum_thetaHat (A : Fin n → Fin n → ℕ) (g : Fin n → Fin K) {r :
 theorem dc_omegaHatDC_symm {A : Fin n → Fin n → ℕ} (hA : IsAdj A) (g : Fin n → Fin K)
     (r s : Fin K) : omegaHatDC A g r s = omegaHatDC A g s r := by
   unfold omegaHatDC
-  rw [dc_blockEdges_comm hA g r s]
+  rw [blockEdges_symm hA g r s]
 
 /-- `ω̂ ≥ 0`. -/
 theorem dc_omegaHatDC_nonneg (A : Fin n → Fin n → ℕ) (g : Fin n → Fin K) (r s : Fin K) :
@@ -207,7 +195,7 @@ theorem dc_likelihoodDC_pos {A : Fin n → Fin n → ℕ} (hA : IsAdj A) {θ : F
     (hωpos : ∀ r s, 0 < blockEdges A g r s → 0 < ω r s) :
     0 < likelihoodDC A θ ω g := by
   rw [dc_likelihoodDC_eq hA hθ hsym hω hexp]
-  exact mul_pos (mul_pos (inv_pos.mpr (Nat.cast_pos.mpr (dc_normalizer_pos A)))
+  exact mul_pos (mul_pos (inv_pos.mpr (Nat.cast_pos.mpr (normalizer_pos A)))
     (Finset.prod_pos fun i _ => dc_theta_pow_pos A hθpos i))
     (Finset.prod_pos fun r _ => Finset.prod_pos fun s _ => dc_block_factor_pos (hωpos r s))
 
@@ -221,7 +209,7 @@ theorem dc_two_log_regrouped (A : Fin n → Fin n → ℕ) {θ : Fin n → ℝ} 
       2 * (∑ i, (degree A i : ℝ) * Real.log (θ i)) +
         (∑ r, ∑ s, ((blockEdges A g r s : ℝ) * Real.log (ω r s) - ω r s)) -
         2 * Real.log (normalizer A) := by
-  have hN : (0 : ℝ) < (normalizer A : ℝ)⁻¹ := inv_pos.mpr (Nat.cast_pos.mpr (dc_normalizer_pos A))
+  have hN : (0 : ℝ) < (normalizer A : ℝ)⁻¹ := inv_pos.mpr (Nat.cast_pos.mpr (normalizer_pos A))
   have hP : 0 < ∏ i, θ i ^ degree A i := Finset.prod_pos fun i _ => dc_theta_pow_pos A hθpos i
   have hQ : ∀ r, 0 < ∏ s, ω r s ^ ((blockEdges A g r s : ℝ) / 2) * Real.exp (-(1 / 2 * ω r s)) :=
     fun r => Finset.prod_pos fun s _ => dc_block_factor_pos (hωpos r s)
@@ -263,15 +251,6 @@ theorem dc_likelihoodDC_hat_pos {A : Fin n → Fin n → ℕ} (hA : IsAdj A) (g 
     (dc_omegaHatDC_nonneg A g) (dc_exponent_thetaHat hA g) (fun _ hi => dc_thetaHat_pos A g hi)
     (fun _ _ h => Nat.cast_pos.mpr h)
 
-/-- The tangent line of the logarithm at `y > 0` lies above it: `log x ≤ log y + (x - y) / y`
-for `x > 0`. -/
-theorem dc_log_le_tangent {x y : ℝ} (hx : 0 < x) (hy : 0 < y) :
-    Real.log x ≤ Real.log y + (x - y) / y := by
-  have h := Real.log_le_sub_one_of_pos (div_pos hx hy)
-  rw [Real.log_div hx.ne' hy.ne'] at h
-  have e : x / y - 1 = (x - y) / y := by field_simp
-  linarith
-
 /-- For `θ ≥ 0`, positive where `k_i > 0`: `k_i log θ_i ≤ k_i log θ̂_i + κ_{g_i} (θ_i - θ̂_i)`, by
 the tangent line of the logarithm at `θ̂_i` (where `k_i / θ̂_i = κ_{g_i}`). -/
 theorem dc_degree_log_le (A : Fin n → Fin n → ℕ) (g : Fin n → Fin K) {θ : Fin n → ℝ}
@@ -292,7 +271,7 @@ theorem dc_degree_log_le (A : Fin n → Fin n → ℕ) (g : Fin n → Fin K) {θ
     calc (degree A i : ℝ) * Real.log (θ i)
         ≤ (degree A i : ℝ) *
             (Real.log (thetaHat A g i) + (θ i - thetaHat A g i) / thetaHat A g i) :=
-          mul_le_mul_of_nonneg_left (dc_log_le_tangent (hθpos i h) ht) (Nat.cast_nonneg _)
+          mul_le_mul_of_nonneg_left (Real.log_le_log_add_sub_div (hθpos i h) ht) (Nat.cast_nonneg _)
       _ = _ := by rw [hk]; ring
 
 /-- `m log ω - ω ≤ m log m - m` for `ω ≥ 0`, positive if `m > 0`: by the tangent line of the
@@ -303,7 +282,7 @@ theorem dc_block_term_le {m : ℕ} {w : ℝ} (hw : 0 ≤ w) (hpos : 0 < m → 0 
   · simp [h, hw]
   · have hm : (0 : ℝ) < m := Nat.cast_pos.mpr h
     have h1 : (m : ℝ) * Real.log w ≤ m * (Real.log m + (w - m) / m) :=
-      mul_le_mul_of_nonneg_left (dc_log_le_tangent (hpos h) hm) hm.le
+      mul_le_mul_of_nonneg_left (Real.log_le_log_add_sub_div (hpos h) hm) hm.le
     have h2 : (m : ℝ) * (Real.log m + (w - m) / m) = m * Real.log m + (w - m) := by
       rw [mul_add, mul_div_cancel₀ _ hm.ne']
     linarith
@@ -370,6 +349,11 @@ theorem equation17 {A : Fin n → Fin n → ℕ} (hA : IsAdj A) {θ : Fin n → 
         2 * Real.log (normalizer A) := by
   rw [equation16 hA hθ hsym hω hsum]
   exact dc_two_log_regrouped A hθpos hωpos
+
+/-- The parameters `ω̂` of Eq. (18) are symmetric and nonnegative. -/
+theorem omegaHatDC_symm_nonneg {A : Fin n → Fin n → ℕ} (hA : IsAdj A) (g : Fin n → Fin K) :
+    (∀ r s, omegaHatDC A g r s = omegaHatDC A g s r) ∧ ∀ r s, 0 ≤ omegaHatDC A g r s :=
+  ⟨dc_omegaHatDC_symm hA g, dc_omegaHatDC_nonneg A g⟩
 
 /-- **Equation (18)** (`karrer2011:eq:mlsoln`): `θ̂_i = k_i / κ_{g_i}` with `ω̂_rs = m_rs`
 maximizes the likelihood over the nonnegative `θ` that satisfy the constraint (15) and the
@@ -486,7 +470,7 @@ theorem equation20 {A : Fin n → Fin n → ℕ} (hA : IsAdj A) (g : Fin n → F
     intro r
     rcases Nat.eq_zero_or_pos (groupDegree A g r) with h | h
     · have hm : blockEdges A g (g i) r = 0 := by
-        rw [dc_blockEdges_comm hA]
+        rw [blockEdges_symm hA]
         exact Nat.eq_zero_of_le_zero (h ▸ dc_blockEdges_le_groupDegree A g r (g i))
       simp [omegaHatDC, hm]
     · rw [dc_sum_thetaHat A g h, mul_one, omegaHatDC]
@@ -624,7 +608,7 @@ theorem equation22 {A : Fin n → Fin n → ℕ} (hA : IsAdj A) (g : Fin n → F
     rw [Finset.sum_comm]
     refine Finset.sum_congr rfl fun s _ => ?_
     rw [equation12, Nat.cast_sum, Finset.sum_mul]
-    exact Finset.sum_congr rfl fun r _ => by rw [dc_blockEdges_comm hA g s r]
+    exact Finset.sum_congr rfl fun r _ => by rw [blockEdges_symm hA g s r]
   have l3 : ∑ r, ∑ s, (blockEdges A g r s : ℝ) *
       Real.log ((groupDegree A g r : ℝ) * groupDegree A g s) =
       ∑ r, ∑ s, (blockEdges A g r s : ℝ) * Real.log (groupDegree A g r) +
@@ -776,7 +760,7 @@ theorem sectionIII_mutualInfo {A : Fin n → Fin n → ℕ} (hA : IsAdj A) (hm :
     intro s
     simp only [edgeEndDist]
     rw [← Finset.sum_div, ← Nat.cast_sum,
-      Finset.sum_congr rfl fun t _ => dc_blockEdges_comm hA g t s, ← equation12]
+      Finset.sum_congr rfl fun t _ => blockEdges_symm hA g t s, ← equation12]
   refine ⟨h1, h2, ?_⟩
   rw [← equation24 hA hm g, mutualInfo, klDivergence]
   simp_rw [h1, h2]

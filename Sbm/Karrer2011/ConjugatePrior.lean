@@ -56,23 +56,6 @@ theorem omegaOfPairs_symm (w : {q : Fin K × Fin K // q.1 ≤ q.2} → ℝ) (r s
     omegaOfPairs w r s = omegaOfPairs w s r := by
   simp [omegaOfPairs, min_comm, max_comm]
 
-/-- `m_rs = m_sr` for a symmetric adjacency matrix. -/
-private theorem blockEdges_symm_of_isAdj {A : Fin n → Fin n → ℕ} (hA : IsAdj A)
-    (g : Fin n → Fin K) (r s : Fin K) : blockEdges A g r s = blockEdges A g s r := by
-  unfold blockEdges
-  rw [Finset.sum_comm]
-  refine Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ => ?_
-  rw [hA.1 j i]
-  simp only [and_comm]
-
-/-- The gamma law is carried by the nonnegative reals. -/
-theorem ae_nonneg_gammaMeasure {a b : ℝ} : ∀ᵐ x ∂(gammaMeasure a b), 0 ≤ x := by
-  rw [gammaMeasure, ae_withDensity_iff
-    (by unfold gammaPDF; exact (measurable_gammaPDFReal a b).ennreal_ofReal)]
-  refine ae_of_all _ fun x hx => ?_
-  by_contra h
-  exact hx (gammaPDF_of_neg (not_le.mp h))
-
 /-- **Section V** (`karrer2011:conjugate-marginal`): the marginal likelihood of the
 degree-corrected blockmodel with the conjugate priors, Dirichlet for `θ` within each group and gamma
 for `ω`, is explicit:
@@ -149,11 +132,11 @@ theorem conclusions_conjugateMarginal {A : Fin n → Fin n → ℕ} (hA : IsAdj 
         Real.exp (-(1 / 2 * omegaOfPairs w r s)) = omegaOfPairs w s r ^
           ((blockEdges A g s r : ℝ) / 2) * Real.exp (-(1 / 2 * omegaOfPairs w s r)) := by
       intro r s
-      rw [omegaOfPairs_symm, blockEdges_symm_of_isAdj hA g]
+      rw [omegaOfPairs_symm, blockEdges_symm hA g]
     rw [hW]
     dsimp only
-    rw [prod_pairs_symm hF]
-    have := prod_pairs_le (n := K) (fun r s => if r = s then
+    rw [Fin.prod_pairs_symm hF]
+    have := Fin.prod_pairs_le (n := K) (fun r s => if r = s then
       omegaOfPairs w r s ^ ((blockEdges A g r s : ℝ) / 2) * Real.exp (-(1 / 2 * omegaOfPairs w r s))
       else (omegaOfPairs w r s ^ ((blockEdges A g r s : ℝ) / 2) *
         Real.exp (-(1 / 2 * omegaOfPairs w r s))) ^ 2)

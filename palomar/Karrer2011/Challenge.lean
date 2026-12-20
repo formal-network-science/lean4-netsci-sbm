@@ -44,7 +44,8 @@ power `ω^{m/2}` is a real power with `0 ^ 0 = 1`. The models read a negative ra
   under (15), and `θ̂` satisfies (15) when every `κ_r > 0`, where it is defined; Eq. (23): the
   maximum's logarithm is `L(G | g) / 2` for the objective `L` of Eq. (23) plus a term of the
   multigraph alone, so an assignment of largest objective (with every `κ_r > 0`), with `θ̂` and
-  `ω̂`, maximizes the likelihood over all assignments and all parameters under (15).
+  `ω̂`, a point of the parameter set of (15), maximizes the likelihood over all assignments and
+  all parameters under (15). The estimators `ω̂` are symmetric and nonnegative.
 - Eqs. (19), (20): at `θ̂`, `ω̂` the expected `m_rs` and the expected degrees are those of `A`.
 - Eq. (24): `L(G | g) / 2m + log 2m` is the mutual information of the groups at the two ends of a
   random edge, whose marginals are `κ_r / 2m`.
@@ -252,6 +253,13 @@ theorem equation5 {n K : ℕ} {A : Fin n → Fin n → ℕ} (hA : IsAdj A) (g : 
     likelihoodNDC A ω g ≤ likelihoodNDC A (omegaHatNDC A g) g := by
   sorry
 
+/-- The parameters `ω̂` of Eq. (5) are symmetric and nonnegative: a point of the parameter set
+over which Eq. (5) maximizes. -/
+theorem omegaHatNDC_symm_nonneg {n K : ℕ} {A : Fin n → Fin n → ℕ} (hA : IsAdj A)
+    (g : Fin n → Fin K) :
+    (∀ r s, omegaHatNDC A g r s = omegaHatNDC A g s r) ∧ ∀ r s, 0 ≤ omegaHatNDC A g r s := by
+  sorry
+
 /-- **Equation (6)**: the logarithm of the maximized likelihood of the standard blockmodel. -/
 theorem equation6 {n K : ℕ} {A : Fin n → Fin n → ℕ} (hA : IsAdj A) (g : Fin n → Fin K) :
     Real.log (likelihoodNDC A (omegaHatNDC A g) g) =
@@ -286,6 +294,12 @@ theorem equation18 {n K : ℕ} {A : Fin n → Fin n → ℕ} (hA : IsAdj A) (g :
         likelihoodDC A θ ω g ≤ likelihoodDC A (thetaHat A g) (omegaHatDC A g) g := by
   sorry
 
+/-- The parameters `ω̂` of Eq. (18) are symmetric and nonnegative. -/
+theorem omegaHatDC_symm_nonneg {n K : ℕ} {A : Fin n → Fin n → ℕ} (hA : IsAdj A)
+    (g : Fin n → Fin K) :
+    (∀ r s, omegaHatDC A g r s = omegaHatDC A g s r) ∧ ∀ r s, 0 ≤ omegaHatDC A g r s := by
+  sorry
+
 /-- **Equation (19)**: at `θ̂`, `ω̂` the expected number of edge ends between groups `r` and `s`
 is `m_rs`. -/
 theorem equation19 {n K : ℕ} {A : Fin n → Fin n → ℕ} (hA : IsAdj A) (g : Fin n → Fin K)
@@ -310,15 +324,17 @@ theorem equation23 {n K : ℕ} {A : Fin n → Fin n → ℕ} (hA : IsAdj A) (g :
   sorry
 
 /-- An assignment of largest objective (Eq. (23)) whose groups all have a positive total degree,
-with its parameters `θ̂`, `ω̂`, maximizes the likelihood of the degree-corrected blockmodel over all
-assignments and all parameters under the constraint (15). -/
+with its parameters `θ̂`, `ω̂`, is a point of the parameter set of the constraint (15) and maximizes
+the likelihood of the degree-corrected blockmodel over all assignments and all parameters under
+(15). -/
 theorem sectionIII_mostLikely {n K : ℕ} {A : Fin n → Fin n → ℕ} (hA : IsAdj A)
     {g : Fin n → Fin K} (hκ : ∀ r, 0 < groupDegree A g r)
     (hg : ∀ g' : Fin n → Fin K, objectiveDC A g' ≤ objectiveDC A g)
     (g' : Fin n → Fin K) {θ : Fin n → ℝ} (hθ : ∀ i, 0 ≤ θ i)
     (hsum : ∀ r, ∑ i with g' i = r, θ i = 1) {ω : Fin K → Fin K → ℝ}
     (hsym : ∀ r s, ω r s = ω s r) (hω : ∀ r s, 0 ≤ ω r s) :
-    likelihoodDC A θ ω g' ≤ likelihoodDC A (thetaHat A g) (omegaHatDC A g) g := by
+    (∀ r, ∑ i with g i = r, thetaHat A g i = 1) ∧
+      likelihoodDC A θ ω g' ≤ likelihoodDC A (thetaHat A g) (omegaHatDC A g) g := by
   sorry
 
 /-- The form of Eq. (24) as a mutual information: the marginals of `p_K` are `κ_r / 2m`, and

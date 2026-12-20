@@ -62,6 +62,13 @@ theorem equation5 {n K : ℕ} {A : Fin n → Fin n → ℕ} (hA : IsAdj A) (g : 
     likelihoodNDC A ω g ≤ likelihoodNDC A (omegaHatNDC A g) g :=
   Karrer2011.equation5 hA g hsym hω
 
+/-- The parameters `ω̂` of Eq. (5) are symmetric and nonnegative: a point of the parameter set
+over which Eq. (5) maximizes. -/
+theorem omegaHatNDC_symm_nonneg {n K : ℕ} {A : Fin n → Fin n → ℕ} (hA : IsAdj A)
+    (g : Fin n → Fin K) :
+    (∀ r s, omegaHatNDC A g r s = omegaHatNDC A g s r) ∧ ∀ r s, 0 ≤ omegaHatNDC A g r s :=
+  Karrer2011.omegaHatNDC_symm_nonneg hA g
+
 /-- **Equation (6)**: the logarithm of the maximized likelihood of the standard blockmodel. -/
 theorem equation6 {n K : ℕ} {A : Fin n → Fin n → ℕ} (hA : IsAdj A) (g : Fin n → Fin K) :
     Real.log (likelihoodNDC A (omegaHatNDC A g) g) =
@@ -96,6 +103,12 @@ theorem equation18 {n K : ℕ} {A : Fin n → Fin n → ℕ} (hA : IsAdj A) (g :
         likelihoodDC A θ ω g ≤ likelihoodDC A (thetaHat A g) (omegaHatDC A g) g :=
   Karrer2011.equation18 hA g
 
+/-- The parameters `ω̂` of Eq. (18) are symmetric and nonnegative. -/
+theorem omegaHatDC_symm_nonneg {n K : ℕ} {A : Fin n → Fin n → ℕ} (hA : IsAdj A)
+    (g : Fin n → Fin K) :
+    (∀ r s, omegaHatDC A g r s = omegaHatDC A g s r) ∧ ∀ r s, 0 ≤ omegaHatDC A g r s :=
+  Karrer2011.omegaHatDC_symm_nonneg hA g
+
 /-- **Equation (19)**: at `θ̂`, `ω̂` the expected number of edge ends between groups `r` and `s`
 is `m_rs`. -/
 theorem equation19 {n K : ℕ} {A : Fin n → Fin n → ℕ} (hA : IsAdj A) (g : Fin n → Fin K)
@@ -119,18 +132,20 @@ theorem equation23 {n K : ℕ} {A : Fin n → Fin n → ℕ} (hA : IsAdj A) (g :
         Real.log (normalizer A) :=
   Karrer2011.equation23 hA g
 
-set_option linter.unusedVariables false in
 /-- An assignment of largest objective (Eq. (23)) whose groups all have a positive total degree,
-with its parameters `θ̂`, `ω̂`, maximizes the likelihood of the degree-corrected blockmodel over all
-assignments and all parameters under the constraint (15). -/
+with its parameters `θ̂`, `ω̂`, is a point of the parameter set of the constraint (15) and maximizes
+the likelihood of the degree-corrected blockmodel over all assignments and all parameters under
+(15). -/
 theorem sectionIII_mostLikely {n K : ℕ} {A : Fin n → Fin n → ℕ} (hA : IsAdj A)
     {g : Fin n → Fin K} (hκ : ∀ r, 0 < groupDegree A g r)
     (hg : ∀ g' : Fin n → Fin K, objectiveDC A g' ≤ objectiveDC A g)
     (g' : Fin n → Fin K) {θ : Fin n → ℝ} (hθ : ∀ i, 0 ≤ θ i)
     (hsum : ∀ r, ∑ i with g' i = r, θ i = 1) {ω : Fin K → Fin K → ℝ}
     (hsym : ∀ r s, ω r s = ω s r) (hω : ∀ r s, 0 ≤ ω r s) :
-    likelihoodDC A θ ω g' ≤ likelihoodDC A (thetaHat A g) (omegaHatDC A g) g :=
-  Karrer2011.sectionIII_mostLikely hA hg g' hθ hsum hsym hω
+    (∀ r, ∑ i with g i = r, thetaHat A g i = 1) ∧
+      likelihoodDC A θ ω g' ≤ likelihoodDC A (thetaHat A g) (omegaHatDC A g) g :=
+  ⟨(Karrer2011.equation18 hA g).1 hκ,
+    Karrer2011.sectionIII_mostLikely hA hg g' hθ hsum hsym hω⟩
 
 /-- The form of Eq. (24) as a mutual information: the marginals of `p_K` are `κ_r / 2m`, and
 `L(G | g) / 2m + log 2m` is the mutual information of `p_K`. -/

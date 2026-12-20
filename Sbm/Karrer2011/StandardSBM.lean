@@ -33,7 +33,7 @@ theorem ssbm_blockEdges_split {A : Fin n → Fin n → ℕ} (hA : IsAdj A) (g : 
       (∑ i, ∑ j with i < j, if g i = r ∧ g j = s then A i j else 0) +
         (∑ i, ∑ j with i < j, if g j = r ∧ g i = s then A i j else 0) +
         ∑ i, if g i = r ∧ g i = s then A i i else 0 := by
-  rw [blockEdges, sum_pairs_split]
+  rw [blockEdges, Fin.sum_pairs_split]
   congr 2
   refine Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ => ?_
   rw [hA.1 j i]
@@ -84,7 +84,7 @@ theorem equation3 {A : Fin n → Fin n → ℕ} (hA : IsAdj A) (g : Fin n → Fi
 self-edge counts twice in `A_ii`. -/
 theorem ssbm_sum_adj {A : Fin n → Fin n → ℕ} (hA : IsAdj A) :
     ∑ i, ∑ j, A i j = 2 * numEdges A := by
-  rw [sum_pairs_split, numEdges, mul_add, Finset.mul_sum (s := univ) (f := fun i => A i i / 2)]
+  rw [Fin.sum_pairs_split, numEdges, mul_add, Finset.mul_sum (s := univ) (f := fun i => A i i / 2)]
   have h1 : ∑ i, ∑ j with i < j, A j i = ∑ i, ∑ j with i < j, A i j :=
     Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ => hA.1 j i
   have h2 : ∀ i, 2 * (A i i / 2) = A i i := fun i =>
@@ -96,7 +96,7 @@ theorem ssbm_sum_adj {A : Fin n → Fin n → ℕ} (hA : IsAdj A) :
 groups. -/
 theorem ssbm_sum_blockEdges (A : Fin n → Fin n → ℕ) (g : Fin n → Fin K) :
     ∑ r, ∑ s, blockEdges A g r s = ∑ i, ∑ j, A i j :=
-  (sum_pairs_by_groups g (fun _ _ i j => A i j)).symm
+  (Fin.sum_pairs_by_groups g (fun _ _ i j => A i j)).symm
 
 /-- **Section II** (`karrer2011:total-edges`): `m = ½ ∑_rs m_rs` is the number of edges of the
 network. -/
@@ -123,7 +123,7 @@ theorem equation2 {A : Fin n → Fin n → ℕ} (hA : IsAdj A) {ω : Fin K → F
   rw [nsmul_eq_mul]; push_cast; ring
 
 /-- `m_rs = m_sr`, for a symmetric `A`. -/
-theorem ssbm_blockEdges_symm {A : Fin n → Fin n → ℕ} (hA : IsAdj A) (g : Fin n → Fin K)
+theorem blockEdges_symm {A : Fin n → Fin n → ℕ} (hA : IsAdj A) (g : Fin n → Fin K)
     (r s : Fin K) : blockEdges A g r s = blockEdges A g s r := by
   unfold blockEdges
   rw [Finset.sum_comm]
@@ -153,7 +153,7 @@ theorem ssbm_blockEdges_eq_zero {A : Fin n → Fin n → ℕ} {g : Fin n → Fin
 theorem ssbm_omegaHatNDC_symm {A : Fin n → Fin n → ℕ} (hA : IsAdj A) (g : Fin n → Fin K)
     (r s : Fin K) : omegaHatNDC A g r s = omegaHatNDC A g s r := by
   unfold omegaHatNDC
-  rw [ssbm_blockEdges_symm hA, mul_comm (groupSize g r : ℝ)]
+  rw [blockEdges_symm hA, mul_comm (groupSize g r : ℝ)]
 
 /-- `ω̂_rs > 0` where `m_rs > 0`. -/
 theorem ssbm_omegaHatNDC_pos {A : Fin n → Fin n → ℕ} {g : Fin n → Fin K} {r s : Fin K}
@@ -163,7 +163,7 @@ theorem ssbm_omegaHatNDC_pos {A : Fin n → Fin n → ℕ} {g : Fin n → Fin K}
   positivity
 
 /-- The normalizer `∏_{i<j} A_ij! ∏_i 2^{A_ii/2} (A_ii/2)!` is positive. -/
-theorem ssbm_normalizer_pos (A : Fin n → Fin n → ℕ) : 0 < normalizer A := by
+theorem normalizer_pos (A : Fin n → Fin n → ℕ) : 0 < normalizer A := by
   unfold normalizer
   positivity
 
@@ -191,7 +191,7 @@ theorem ssbm_likelihoodNDC_pos {A : Fin n → Fin n → ℕ} (hA : IsAdj A) {ω 
     (hsym : ∀ r s, ω r s = ω s r) (hω : ∀ r s, 0 ≤ ω r s) (g : Fin n → Fin K)
     (hpos : ∀ r s, 0 < blockEdges A g r s → 0 < ω r s) : 0 < likelihoodNDC A ω g := by
   rw [equation2 hA hsym hω g]
-  have hN : (0 : ℝ) < normalizer A := by exact_mod_cast ssbm_normalizer_pos A
+  have hN : (0 : ℝ) < normalizer A := by exact_mod_cast normalizer_pos A
   refine mul_pos (inv_pos.mpr hN) (Finset.prod_pos fun r _ => Finset.prod_pos fun s _ => ?_)
   refine ssbm_factor_pos fun hm => hpos r s (Nat.pos_of_ne_zero ?_)
   intro h0
@@ -243,7 +243,7 @@ theorem equation4 {A : Fin n → Fin n → ℕ} (hA : IsAdj A) {ω : Fin K → F
     2 * Real.log (likelihoodNDC A ω g) =
       (∑ r, ∑ s, ((blockEdges A g r s : ℝ) * Real.log (ω r s) -
         (groupSize g r : ℝ) * groupSize g s * ω r s)) - 2 * Real.log (normalizer A) := by
-  have hN : (0 : ℝ) < normalizer A := by exact_mod_cast ssbm_normalizer_pos A
+  have hN : (0 : ℝ) < normalizer A := by exact_mod_cast normalizer_pos A
   have hpos' : ∀ r s, (blockEdges A g r s : ℝ) ≠ 0 → 0 < ω r s := fun r s hm =>
     hpos r s (Nat.pos_of_ne_zero fun h0 => hm (by simp [h0]))
   have hfac : ∀ r s, 0 < ω r s ^ ((blockEdges A g r s : ℝ) / 2) *
@@ -671,7 +671,7 @@ theorem sectionII_degreeNullModel {A : Fin n → Fin n → ℕ} (hA : IsAdj A) (
 
 /-- **Equation (11)** (`karrer2011:eq:11`): with the null model `P_ij = k_i k_j / 2m`, the
 distribution of the groups at the ends of an edge is `κ_r κ_s / (2m)²`. -/
-theorem equation11 {A : Fin n → Fin n → ℕ}     (g : Fin n → Fin K) (r s : Fin K) :
+theorem equation11 {A : Fin n → Fin n → ℕ} (g : Fin n → Fin K) (r s : Fin K) :
     (∑ i, ∑ j, if g i = r ∧ g j = s then
         (degree A i : ℝ) * degree A j / (2 * numEdges A) else 0) / (2 * numEdges A) =
       (groupDegree A g r : ℝ) / (2 * numEdges A) * (groupDegree A g s / (2 * numEdges A)) := by
@@ -701,7 +701,7 @@ theorem equation12 (A : Fin n → Fin n → ℕ) (g : Fin n → Fin K) (r : Fin 
 
 /-- **Equation (13)** (`karrer2011:eq:13`): with the null model `P_ij = k_i k_j / 2m`, the
 modularity is `∑_r [p_K(r, r) - p_degree(r, r)]`. -/
-theorem equation13 {A : Fin n → Fin n → ℕ}     (g : Fin n → Fin K) :
+theorem equation13 {A : Fin n → Fin n → ℕ} (g : Fin n → Fin K) :
     modularity A g (fun i j => (degree A i : ℝ) * degree A j / (2 * numEdges A)) =
       ∑ r, (edgeEndDist A g r r -
         (groupDegree A g r : ℝ) / (2 * numEdges A) * (groupDegree A g r / (2 * numEdges A))) := by

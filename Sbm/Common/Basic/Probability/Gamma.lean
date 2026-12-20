@@ -2,9 +2,10 @@ module
 
 public import Mathlib.Probability.Distributions.Gamma
 
-/-! # A moment of the gamma law
+/-! # The support and a moment of the gamma law
 
-For the gamma law of shape `a` and rate `b`, the integral of `x^e exp(-c x)`. -/
+The gamma law is carried by the nonnegative reals; for the gamma law of shape `a` and rate `b`, the
+integral of `x^e exp(-c x)`. -/
 
 @[expose] public section
 
@@ -41,5 +42,13 @@ theorem integral_rpow_mul_exp_neg_mul_gammaMeasure {a b e c : ℝ} (ha : 0 < a) 
   rw [integral_congr_ae h1, integral_indicator measurableSet_Ioi, integral_const_mul,
     integral_rpow_mul_exp_neg_mul_Ioi (by linarith) hbc, div_rpow zero_le_one hbc.le, one_rpow]
   ring
+
+/-- The gamma law is carried by the nonnegative reals. -/
+theorem ae_nonneg_gammaMeasure {a b : ℝ} : ∀ᵐ x ∂(gammaMeasure a b), 0 ≤ x := by
+  rw [gammaMeasure, ae_withDensity_iff
+    (by unfold gammaPDF; exact (measurable_gammaPDFReal a b).ennreal_ofReal)]
+  refine ae_of_all _ fun x hx => ?_
+  by_contra h
+  exact hx (gammaPDF_of_neg (not_le.mp h))
 
 end ProbabilityTheory

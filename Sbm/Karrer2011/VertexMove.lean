@@ -53,15 +53,6 @@ theorem move_edgesToGroup_eq (A : Fin n → Fin n → ℕ) (g : Fin n → Fin K)
     edgesToGroup A g i t = ∑ j ∈ univ.erase i, if g j = t then A i j else 0 := by
   rw [edgesToGroup, ← filter_ne', ← sum_filter, filter_filter]
 
-/-- `m_rs = m_sr` for a symmetric adjacency matrix. -/
-theorem move_blockEdges_symm {A : Fin n → Fin n → ℕ} (hA : ∀ j l, A j l = A l j)
-    (g : Fin n → Fin K) (t t' : Fin K) : blockEdges A g t t' = blockEdges A g t' t := by
-  unfold blockEdges
-  rw [sum_comm]
-  refine sum_congr rfl fun j _ => sum_congr rfl fun l _ => ?_
-  rw [hA]
-  exact if_congr and_comm rfl rfl
-
 /-- `m_tt'` split by the vertex `i`: the self-edges of `i` (in `m_tt` for `t = g_i`), the edges from
 `i` to group `t'` (if `g_i = t`), from group `t` to `i` (if `g_i = t'`), and the edges between
 the other vertices. -/
@@ -291,7 +282,7 @@ theorem move_objectiveDC_eq {A : Fin n → Fin n → ℕ} (hA : IsAdj A) (g : Fi
     have h1 : (groupDegree A g t : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (by have := hle t t'; omega)
     have h2 : (groupDegree A g t' : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (by
       have := hle t' t
-      rw [move_blockEdges_symm hA.1] at this
+      rw [blockEdges_symm hA] at this
       omega)
     rw [Real.log_div (by positivity) (mul_ne_zero h1 h2), Real.log_mul h1 h2, bFn]
     ring
@@ -301,7 +292,7 @@ theorem move_objectiveDC_eq {A : Fin n → Fin n → ℕ} (hA : IsAdj A) (g : Fi
     rfl
   have hcol : ∀ t', (groupDegree A g t' : ℝ) = ∑ t, (blockEdges A g t t' : ℝ) := fun t' => by
     rw [hrow]
-    exact sum_congr rfl fun t _ => by rw [move_blockEdges_symm hA.1]
+    exact sum_congr rfl fun t _ => by rw [blockEdges_symm hA]
   simp only [objectiveDC, hterm, sum_sub_distrib]
   have e1 : ∑ t, ∑ t', (blockEdges A g t t' : ℝ) * Real.log (groupDegree A g t) =
       ∑ t, (groupDegree A g t : ℝ) * Real.log (groupDegree A g t) :=
@@ -338,8 +329,8 @@ theorem equation25 {A : Fin n → Fin n → ℕ} (hA : IsAdj A) (g : Fin n → F
   have key : ∀ x, aFn x = 2 * bFn x := fun x => by unfold aFn bFn; ring
   have hb := move_sum_sub_sum bFn (M := fun t t' => (blockEdges A g t t' : ℝ))
     (M' := fun t t' => (blockEdges A (Function.update g i s) t t' : ℝ))
-    (fun t t' => by simp only [move_blockEdges_symm hA.1 g t t'])
-    (fun t t' => by simp only [move_blockEdges_symm hA.1 (Function.update g i s) t t'])
+    (fun t t' => by simp only [blockEdges_symm hA g t t'])
+    (fun t t' => by simp only [blockEdges_symm hA (Function.update g i s) t t'])
     hrs (fun t t' h1 h2 h3 h4 => by simp only [hloc.1 t t' h1 h2 h3 h4])
   have ha : ∑ t, aFn (groupDegree A (Function.update g i s) t) - ∑ t, aFn (groupDegree A g t) =
       (aFn (groupDegree A (Function.update g i s) (g i)) - aFn (groupDegree A g (g i))) +

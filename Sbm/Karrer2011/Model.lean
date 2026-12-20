@@ -2,6 +2,7 @@ module
 
 public import Sbm.Karrer2011.Defs
 public import Sbm.Common.Basic.Probability.Poisson
+public import Sbm.Common.Basic.Algebra.BigOperators.FinPairs
 
 /-! # The Poisson models as laws of adjacency matrices
 
@@ -56,27 +57,6 @@ theorem adjOfCounts_countsOfAdj {A : Fin n → Fin n → ℕ} (hA : IsAdj A) :
   · have h : j ≠ i := fun h => hij (h ▸ le_rfl)
     simp [hij, h, hA.1 i j]
 
-/-- A product over the pairs `i ≤ j`, split into the pairs `i < j` and the diagonal. -/
-theorem prod_pairs_le {M : Type*} [CommMonoid M] (F : Fin n → Fin n → M) :
-    ∏ p : {p : Fin n × Fin n // p.1 ≤ p.2}, F p.1.1 p.1.2 =
-      (∏ i, ∏ j with i < j, F i j) * ∏ i, F i i := by
-  classical
-  rw [← Finset.prod_subtype (univ.filter fun p : Fin n × Fin n => p.1 ≤ p.2) (by simp)
-    (fun p => F p.1 p.2)]
-  have hsplit : (univ.filter fun p : Fin n × Fin n => p.1 ≤ p.2) =
-      (univ.filter fun p : Fin n × Fin n => p.1 < p.2) ∪
-        (univ.filter fun p : Fin n × Fin n => p.1 = p.2) := by
-    ext p; simp [le_iff_lt_or_eq]
-  rw [hsplit, Finset.prod_union]
-  · congr 1
-    · rw [Finset.prod_filter, Fintype.prod_prod_type]
-      exact Finset.prod_congr rfl fun i _ => (Finset.prod_filter _ _).symm
-    · rw [Finset.prod_filter, Fintype.prod_prod_type]
-      exact Finset.prod_congr rfl fun i _ => by simp [Finset.prod_ite_eq]
-  · rw [Finset.disjoint_filter]
-    intro p _ h h'
-    exact h.ne h'
-
 instance isProbabilityMeasure_poissonMultigraph (rate : Fin n → Fin n → ℝ) :
     IsProbabilityMeasure (poissonMultigraph rate) := by
   unfold poissonMultigraph; infer_instance
@@ -126,7 +106,7 @@ theorem poissonMultigraph_real_singleton {rate : Fin n → Fin n → ℝ} (hrate
         (countsOfAdj A p).factorial = F p.1.1 p.1.2 := by
     rintro ⟨⟨i, j⟩, h⟩
     simp only [F, countsOfAdj]
-  rw [Finset.prod_congr rfl fun p _ => hF p, prod_pairs_le F]
+  rw [Finset.prod_congr rfl fun p _ => hF p, Fin.prod_pairs_le F]
   congr 1
   · refine Finset.prod_congr rfl fun i _ => Finset.prod_congr rfl fun j hj => ?_
     have : i ≠ j := (Finset.mem_filter.mp hj).2.ne

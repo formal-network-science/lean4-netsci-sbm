@@ -15,6 +15,8 @@ import all Karrer2011.Solution
 import all Peixoto2012.Solution
 import all Peixoto2014Hierarchical.Solution
 import all Peixoto2017.Solution
+import all Sbm.Common.Basic.Algebra.BigOperators.FinPairs
+import all Sbm.Common.Basic.Analysis.SpecialFunctions.LogTangent
 import all Sbm.Common.Basic.MeasureTheory.Integral.Dirichlet
 import all Sbm.Common.Basic.Probability.Gamma
 import all Sbm.Common.Basic.Probability.Poisson
@@ -153,10 +155,12 @@ meta def solutionResults : List Name :=
    ``Karrer2011Challenge.sectionIII_meanAdj,
    ``Karrer2011Challenge.equation2,
    ``Karrer2011Challenge.equation5,
+   ``Karrer2011Challenge.omegaHatNDC_symm_nonneg,
    ``Karrer2011Challenge.equation6,
    ``Karrer2011Challenge.sectionII_mostLikely,
    ``Karrer2011Challenge.equation16,
    ``Karrer2011Challenge.equation18,
+   ``Karrer2011Challenge.omegaHatDC_symm_nonneg,
    ``Karrer2011Challenge.equation19,
    ``Karrer2011Challenge.equation20,
    ``Karrer2011Challenge.equation23,
