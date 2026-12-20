@@ -25,4 +25,9 @@ information, so that its upward bias, with the `E` edges as the samples, is `(B 
 
 ## The argument
 
-To be written with the proof (Stage 2).
+The expansion of the plug-in entropy (Miller 1955, Harris 1975). The plug-in mutual information is
+`Ĥ(x) + Ĥ(y) − Ĥ(x, y)`, each plug-in entropy a sum over cells of `−P̂ ln P̂` with `P̂` a binomial
+proportion. Taylor's expansion of `t ln t` at the cell probability `q` to third order, with a
+remainder at most `4 (t − q)⁴ / q³` for every `t ≥ 0`, and the exact central moments of a binomial
+proportion up to the fourth give `E[−P̂ ln P̂] = −q ln q − (1 − q)/(2N) + O(1/N²)`; summing over
+the cells of the pairs and of the two marginals gives the bias.

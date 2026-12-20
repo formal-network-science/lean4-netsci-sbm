@@ -22,7 +22,8 @@ variable {β : Type*} [Fintype β] [DecidableEq β]
 /-- The mutual information of Eq. (63) is that of Treves and Panzeri, on the pairs of values. -/
 theorem mutualInformation_eq_trevesPanzeri (p : β → β → ℝ) :
     mutualInformation p = External.TrevesPanzeri1995.mutualInformation (fun z => p z.1 z.2) := by
-  sorry
+  unfold mutualInformation External.TrevesPanzeri1995.mutualInformation
+  rw [Fintype.sum_prod_type]
 
 /-- **Eq. (64)** (`eq:bias`): for a distribution `p` of the block pairs at the ends of an edge,
 charging every pair, the mean upward bias of `2E` times the plug-in mutual information of
@@ -31,6 +32,19 @@ theorem equation64 (p : β × β → ℝ) (hp : ∀ z, 0 < p z) (hsum : ∑ z, p
     (fun E : ℕ => 2 * (E : ℝ) * (External.TrevesPanzeri1995.expectedPluginMI p E -
         External.TrevesPanzeri1995.mutualInformation p) - ((Fintype.card β : ℝ) - 1) ^ 2) =O[atTop]
       (fun E : ℕ => 1 / (E : ℝ)) := by
-  sorry
+  have hbias := External.TrevesPanzeri1995.bias p hp hsum
+  have h2E :
+      (fun E : ℕ => 2 * (E : ℝ) * (1 / (E : ℝ) ^ 2)) =O[atTop] (fun E : ℕ => 1 / (E : ℝ)) := by
+    refine IsBigO.of_bound 2 ?_
+    filter_upwards [eventually_ge_atTop 1] with E hE
+    have hE0 : (0 : ℝ) < E := by exact_mod_cast hE
+    rw [Real.norm_eq_abs, Real.norm_eq_abs, abs_of_nonneg (by positivity),
+      abs_of_nonneg (by positivity)]
+    exact le_of_eq (by field_simp)
+  refine (((isBigO_refl (fun E : ℕ => 2 * (E : ℝ)) atTop).mul hbias).trans h2E).congr' ?_
+    EventuallyEq.rfl
+  filter_upwards [eventually_ge_atTop 1] with E hE
+  have hE0 : (E : ℝ) ≠ 0 := by positivity
+  field_simp
 
 end Peixoto2012
