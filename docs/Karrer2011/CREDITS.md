@@ -16,7 +16,7 @@ How this formalization was made, from the run log and the session transcripts.
   derivations, and checked the report's findings and its account of the literature against the
   TeX source and the sources.
 - The Dirichlet law used for the marginal likelihood with conjugate priors is in
-  `Sbm/Common/Basic/`, shared with the other papers of the repository.
+  [`Sbm/Common/Basic/`](../../Sbm/Common/Basic), shared with the other papers of the repository.
 
 ## First formalization (2026-12-19)
 
@@ -39,7 +39,7 @@ How it was made:
   the literature, and checked the report's findings and the literature against the TeX source and
   the sources; the main session wrote the documents and applied the corrections.
 
-Figures, from the start, 2026-12-19 16:18 (UTC−08:00), to the commit that completes `REPORT.md`,
+Figures, from the start, 2026-12-19 16:18 (UTC−08:00), to the commit that completes [`REPORT.md`](REPORT.md),
 2026-12-19 17:47 (UTC−08:00), from the session transcript:
 
 - elapsed time: 1.48 h;
