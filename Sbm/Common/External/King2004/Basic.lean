@@ -49,6 +49,7 @@ theorem card_pairings_makes [LinearOrder V] (v : S → V) (w : V → V → ℕ)
     Nat.card {σ : Equiv.Perm S // IsPairing σ ∧ Makes v σ w} *
         (∏ i, ∏ j with i < j, (w i j).factorial) * ∏ i, ((w i i).factorial * 2 ^ w i i) =
       ∏ i, (#{s | v s = i}).factorial := by
+  obtain rfl : ‹DecidableEq V› = LinearOrder.toDecidableEq := Subsingleton.elim _ _
   set M : V → V → ℕ := fun i j => if i = j then 2 * w i i else w i j with hM
   have hMsymm : ∀ i j, M i j = M j i := by
     intro i j

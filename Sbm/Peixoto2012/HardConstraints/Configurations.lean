@@ -158,6 +158,7 @@ theorem equation39 [LinearOrder β] (v : S → V) (b : V → β) {e : β → β 
     configurationCount v b e =
       (∏ r, Nat.multinomial univ (e r)) * (∏ r, ∏ s with r < s, (e r s).factorial) *
         ∏ r, (e r r - 1).doubleFactorial := by
+  obtain rfl : ‹DecidableEq β› = LinearOrder.toDecidableEq := Subsingleton.elim _ _
   refine Eq.trans ?_ (Equiv.Perm.card_isPairing_classPairCount (b ∘ v) he.1 he.2 hrow)
   exact Nat.card_congr (Equiv.subtypeEquivRight fun σ => and_congr (conf_isPairing_iff σ)
     ⟨fun h => funext fun r => funext fun s => h r s, fun h r s => congrFun (congrFun h r) s⟩)

@@ -63,6 +63,8 @@ private theorem pairing_card_fiberwise [DecidableEq C] (P : S → Prop) [Decidab
   rw [card_eq_sum_card_fiberwise (f := f) (t := t) (fun s hs => H s (by simpa using hs))]
   simp only [filter_filter]
 
+section ClassPairs
+
 variable [DecidableEq C] (c : S → C) {σ : Perm S}
 
 omit [DecidableEq S] in
@@ -276,7 +278,7 @@ private theorem pairing_card_swap
 
 end Swap
 
-omit [Fintype S] [DecidableEq S] [DecidableEq C] in
+omit [Fintype S] [DecidableEq S] in
 /-- The unordered pair of two classes, as `(min, max)`. -/
 private theorem pairing_minmax_eq [LinearOrder C] {a b x y : C} :
     (min a b, max a b) = (x, y) ↔ (a = x ∧ b = y ∨ a = y ∧ b = x) ∧ x ≤ y := by
@@ -474,6 +476,10 @@ private theorem pairing_card_dest_maps [Fintype C] (M : C → C → ℕ)
   refine prod_congr rfl fun x _ => pairing_card_fiber_sizes (M x) ?_
   rw [hrow, Fintype.card_subtype]
 
+end ClassPairs
+
+variable (c : S → C)
+
 /-- The pairings with class-pair counts `M` (symmetric, even diagonal, rows adding up to the class
 sizes) number `∏_x (d_x! / ∏_y M_xy!) ∏_{x < y} M_xy! ∏_x (M_xx - 1)!!`.
 
@@ -505,7 +511,7 @@ theorem card_isPairing_classPairCount [Fintype C] [LinearOrder C] {M : C → C �
       (Equiv.subtypeEquivRight fun σ => and_congr_right fun _ => funext_iff))
   simp only [hfib, sum_const, card_univ, smul_eq_mul, Nat.card_eq_fintype_card]
 
-omit [Fintype S] [DecidableEq S] [DecidableEq C] in
+omit [Fintype S] [DecidableEq S] in
 /-- A product of a symmetric function over the ordered pairs: the pairs `x < y` twice, and the
 diagonal. -/
 private theorem pairing_prod_symm [Fintype C] [LinearOrder C] {f : C → C → ℕ}
