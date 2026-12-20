@@ -1,0 +1,81 @@
+# label	environment	proved	cited statements
+# Karrer, Newman 2011 has no theorem environment: every result is a displayed equation or a claim
+# in running text, so every row is written by hand from the TeX source (arXiv 1008.3926v1). A
+# labelled equation keeps its TeX label; an unlabelled equation gets eq:<its number>, a claim in
+# prose a name. All labels carry the prefix karrer2011: (labels are unique across lean4-sbm).
+# Equation numbers are those of the published version. "proved" is 1 when the paper derives the
+# claim, 0 when it asserts it. "cited" lists the earlier results that the paper's derivation uses
+# as results; the values of the maximum-likelihood parameters (Eqs. (5), (18)) and the definitions
+# of m_rs, k_i, kappa_r enter as definitions, not citations.
+#
+# Section I and footnote 1.
+karrer2011:diag-disconnected	claim	0	
+karrer2011:planted-partition	claim	0	
+karrer2011:note1	claim	1	
+# Section II. Eq. (1) and the means: the Poisson model as stated in the text.
+karrer2011:eq:likely1	equation	1	
+karrer2011:selfedge-mean	claim	1	
+karrer2011:sparse-limit	claim	0	
+karrer2011:eq:defsmrs	equation	1	
+karrer2011:total-edges	claim	1	
+karrer2011:eq:likely2	equation	1	karrer2011:eq:likely1
+karrer2011:eq:loglikely0	equation	1	karrer2011:eq:likely2
+# Eq. (5), "by simple differentiation" of Eq. (4).
+karrer2011:eq:5	equation	1	karrer2011:eq:loglikely0
+karrer2011:value-ndc	claim	1	karrer2011:total-edges
+karrer2011:eq:loglikely1	equation	1	karrer2011:eq:loglikely0,karrer2011:value-ndc
+karrer2011:profile-ndc	claim	1	karrer2011:eq:loglikely1,karrer2011:eq:5
+karrer2011:eq:kl	equation	1	karrer2011:total-edges
+karrer2011:eq:8	equation	1	karrer2011:eq:kl
+karrer2011:pk-edge	claim	0	
+karrer2011:p1-random	claim	0	karrer2011:selfedge-mean
+karrer2011:kl-asym	claim	0	
+karrer2011:kl-bits	claim	0	
+karrer2011:eq:10	equation	1	
+karrer2011:er-poisson	claim	0	
+karrer2011:degree-null	claim	0	
+karrer2011:eq:11	equation	1	
+karrer2011:eq:defskappa	equation	1	
+karrer2011:eq:13	equation	1	karrer2011:eq:11
+# Section III.
+karrer2011:eq:14	equation	1	
+karrer2011:dc-mean	claim	0	
+karrer2011:theta-scale	claim	0	
+karrer2011:eq:sumrule	equation	1	karrer2011:dc-mean
+karrer2011:eq:dclikely1	equation	1	karrer2011:eq:14
+karrer2011:eq:dcloglikely1	equation	1	karrer2011:eq:dclikely1
+# Eq. (18), "allowing for the constraint" (15) in Eq. (17).
+karrer2011:eq:mlsoln	equation	1	karrer2011:eq:dcloglikely1,karrer2011:eq:defskappa
+karrer2011:eq:19	equation	1	karrer2011:dc-mean,karrer2011:eq:defskappa
+karrer2011:eq:20	equation	1	karrer2011:dc-mean,karrer2011:eq:defskappa
+karrer2011:ndc-degree	claim	1	karrer2011:selfedge-mean,karrer2011:eq:defskappa
+karrer2011:ndc-degree-ne	claim	0	karrer2011:ndc-degree
+# Eq. (21): Eq. (18) substituted into Eq. (17).
+karrer2011:eq:logpg	equation	1	karrer2011:eq:mlsoln,karrer2011:eq:dcloglikely1,karrer2011:total-edges
+karrer2011:eq:22	equation	1	karrer2011:eq:defskappa
+karrer2011:eq:loglikely2	equation	1	karrer2011:eq:logpg,karrer2011:eq:22
+karrer2011:profile-dc	claim	1	karrer2011:eq:loglikely2,karrer2011:eq:mlsoln
+karrer2011:n-to-kappa	claim	1	
+karrer2011:eq:24	equation	1	karrer2011:total-edges
+karrer2011:f-div	claim	0	
+karrer2011:mutual-info	claim	1	karrer2011:eq:24,karrer2011:eq:defskappa
+karrer2011:move-local	claim	0	
+karrer2011:eq:25	equation	1	karrer2011:move-local,karrer2011:eq:defskappa
+karrer2011:kl-heuristic	claim	0	
+# Section IV.
+karrer2011:nmi-identical	claim	0	
+karrer2011:nmi-indep	claim	0	
+karrer2011:uniform-degree	claim	0	karrer2011:total-edges
+karrer2011:admissible-omega	claim	0	karrer2011:eq:sumrule,karrer2011:dc-mean
+karrer2011:theta-fixed	claim	0	karrer2011:eq:sumrule
+karrer2011:omega-random	claim	0	
+karrer2011:eq:27	equation	0	
+karrer2011:eq:diag	equation	0	karrer2011:dc-mean
+karrer2011:eq:cp	equation	0	
+karrer2011:eq:hierarch	equation	0	
+karrer2011:mixture-fraction	claim	0	karrer2011:admissible-omega,karrer2011:dc-mean
+karrer2011:generation	claim	0	
+# Section V.
+karrer2011:forbidden-degrees	claim	0	karrer2011:eq:14
+karrer2011:integer-matrices	claim	0	
+karrer2011:conjugate-marginal	claim	0	karrer2011:eq:dclikely1

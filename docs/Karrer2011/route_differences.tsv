@@ -1,0 +1,4 @@
+# label	±other	reason
+karrer2011:eq:likely2	-karrer2011:eq:likely1	Eq. (1) is the definition `likelihoodNDC`, which `equation2` regroups; `equation1` is the theorem that the Poisson model `sbmNDC` gives this probability
+karrer2011:eq:dclikely1	-karrer2011:eq:14	Eq. (14) is the definition `likelihoodDC`, which `equation16` regroups; `equation14` is the theorem that the Poisson model `sbmDC` gives this probability
+karrer2011:eq:24	+karrer2011:eq:defskappa	the logarithms of Eq. (24) need kappa_r kappa_s > 0 where m_rs > 0 (m_rs <= kappa_r = sum_s m_rs), which the paper leaves implicit
