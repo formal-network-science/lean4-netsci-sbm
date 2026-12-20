@@ -73,6 +73,17 @@ theorem sectionIV_admissible {d : Fin n → ℝ} (hd : ∀ i, 0 ≤ d i) {g : Fi
         d i := by
   sorry
 
+/-- **Section IV** (`karrer2011:theta-fixed`): the expected degrees fix `θ` through Eq. (18): if `θ`
+satisfies the constraint (15) and the degree-corrected blockmodel with `θ` and `ω` has the expected
+degrees `d`, then `θ_i = d_i / κ_{g_i}`. -/
+theorem sectionIV_thetaFixed {d : Fin n → ℝ} {g : Fin n → Fin K}
+    (hκ : ∀ r, 0 < expectedGroupDegree d g r) {θ : Fin n → ℝ} (hθ : ∀ i, 0 ≤ θ i)
+    (hsum : ∀ r, ∑ i with g i = r, θ i = 1) {ω : Fin K → Fin K → ℝ}
+    (hsym : ∀ r s, ω r s = ω s r) (hω : ∀ r s, 0 ≤ ω r s)
+    (hdeg : ∀ i, ∑ j, ∫ A, (A i j : ℝ) ∂(sbmDC θ ω g) = d i) (i : Fin n) :
+    θ i = d i / expectedGroupDegree d g (g i) := by
+  sorry
+
 /-- `ω^random_rs = κ_r κ_s / 2m`, with `2m = ∑_i d_i` (Section IV). -/
 noncomputable def omegaRandom (d : Fin n → ℝ) (g : Fin n → Fin K) (r s : Fin K) : ℝ :=
   expectedGroupDegree d g r * expectedGroupDegree d g s / ∑ i, d i
@@ -114,14 +125,17 @@ def omegaCorePeriphery (κ₁ κ₂ : ℝ) : Fin 2 → Fin 2 → ℝ :=
   ![![κ₁ - κ₂, κ₂], ![κ₂, 0]]
 
 /-- **Equation (29)** (`karrer2011:eq:cp`): the core-periphery structure is admissible exactly when
-`κ₁ ≥ κ₂`; at `λ = 1` the expected share of the edges inside the groups is
-`(κ₁ - κ₂) / (κ₁ + κ₂)`, small, an approximately bipartite network, when `κ₁ ≃ κ₂`. -/
+`κ₁ ≥ κ₂`; at `λ = 1` the expected share of the edges that lie inside the groups is
+`(κ₁ - κ₂) / (κ₁ + κ₂)`, small, an approximately bipartite network, when `κ₁ ≃ κ₂`. The share is that
+of the expected edge ends `∑_ij ⟨A_ij⟩` with `g_i = g_j` among all of them. -/
 theorem equation29 {d : Fin n → ℝ} (hd : ∀ i, 0 ≤ d i) (g : Fin n → Fin 2) :
     let κ := expectedGroupDegree d g
     (Admissible d g (omegaCorePeriphery (κ 0) (κ 1)) ↔ κ 1 ≤ κ 0) ∧
-      (0 < κ 0 + κ 1 →
-        (omegaCorePeriphery (κ 0) (κ 1) 0 0 / 2 + omegaCorePeriphery (κ 0) (κ 1) 1 1 / 2) /
-            (∑ r, ∑ s, omegaCorePeriphery (κ 0) (κ 1) r s / 2) =
+      (0 < κ 1 → κ 1 ≤ κ 0 →
+        (∑ i, ∑ j, if g i = g j then ∫ A, (A i j : ℝ) ∂(sbmDC (fun i => d i / κ (g i))
+            (omegaCorePeriphery (κ 0) (κ 1)) g) else 0) /
+          (∑ i, ∑ j, ∫ A, (A i j : ℝ) ∂(sbmDC (fun i => d i / κ (g i))
+            (omegaCorePeriphery (κ 0) (κ 1)) g)) =
           (κ 0 - κ 1) / (κ 0 + κ 1)) := by
   sorry
 
@@ -139,8 +153,8 @@ theorem equation30 {d : Fin n → ℝ} (hd : ∀ i, 0 ≤ d i) (g : Fin n → Fi
 
 /-- **Section IV** (`karrer2011:mixture-fraction`): in the mixture `λ ω^planted + (1 - λ) ω^random`
 of admissible parameters, the edges are the superposition of independent planted and random edges,
-and the expected share of the planted ones, among all edges and among the edges of each vertex, is
-`λ`. -/
+and the expected number of planted edges at each vertex is `λ` times its expected degree `d_i`, so
+the expected share of planted edges, at each vertex and in all, is `λ`. -/
 theorem sectionIV_mixtureFraction {d : Fin n → ℝ} (hd : ∀ i, 0 ≤ d i) {g : Fin n → Fin K}
     (hκ : ∀ r, 0 < expectedGroupDegree d g r) {ωp ωr : Fin K → Fin K → ℝ}
     (hp : Admissible d g ωp) (hr : Admissible d g ωr) {lam : ℝ} (h0 : 0 ≤ lam) (h1 : lam ≤ 1) :

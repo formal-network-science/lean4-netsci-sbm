@@ -20,7 +20,14 @@ The vertices are `Fin n`, the groups `Fin K`, and a group assignment is `g : Fin
 multigraph with self-edges is given by its adjacency matrix `A : Fin n → Fin n → ℕ`, symmetric, with
 `A i j` the number of edges between `i ≠ j` and `A i i` twice the number of self-edges at `i`
 (Section II of the paper). Logarithms are natural, and `Real.log 0 = 0`, so that `x * Real.log x`
-is `0` at `0`, the convention the paper states for the functions `a` and `b` of Eq. (25). -/
+is `0` at `0`, the convention the paper states for the functions `a` and `b` of Eq. (25). Division
+by zero is zero (`x / 0 = 0`): the estimators `ω̂_rs = m_rs / (n_r n_s)` and `θ̂_i = k_i / κ_{g_i}`
+are `0` for an empty group or a group of total degree `0`, where the paper leaves them undefined,
+and so are the terms of the objectives and of `p_K` with a zero denominator. A power
+`ω^{m_rs / 2}` is a real power, with `0 ^ 0 = 1`. The models read a negative rate as `0`
+(`Real.toNNReal`); the theorems take nonnegative parameters. The likelihoods and the models read
+`ω` at `(g_i, g_j)` for `i < j` only, so they are the paper's for a symmetric `ω`, which the
+theorems that need it assume. The groups are numbered from `0`. -/
 
 @[expose] public section
 
@@ -99,7 +106,7 @@ noncomputable def objectiveDC {n K : ℕ} (A : Fin n → Fin n → ℕ) (g : Fin
     Real.log (blockEdges A g r s / ((groupDegree A g r : ℝ) * groupDegree A g s))
 
 /-- `ω̂_rs = m_rs / (n_r n_s)`, the maximum-likelihood parameters of the standard blockmodel,
-Eq. (5) (`karrer2011:eq:omegahat`). -/
+Eq. (5) (`karrer2011:eq:5`). -/
 noncomputable def omegaHatNDC {n K : ℕ} (A : Fin n → Fin n → ℕ) (g : Fin n → Fin K)
     (r s : Fin K) : ℝ :=
   blockEdges A g r s / ((groupSize g r : ℝ) * groupSize g s)

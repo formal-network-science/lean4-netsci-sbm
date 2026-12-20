@@ -81,6 +81,11 @@ instance isProbabilityMeasure_poissonMultigraph (rate : Fin n → Fin n → ℝ)
     IsProbabilityMeasure (poissonMultigraph rate) := by
   unfold poissonMultigraph; infer_instance
 
+/-- The degree-corrected blockmodel is a probability law. -/
+theorem isProbabilityMeasure_sbmDC (θ : Fin n → ℝ) (ω : Fin K → Fin K → ℝ) (g : Fin n → Fin K) :
+    IsProbabilityMeasure (sbmDC θ ω g) := by
+  unfold sbmDC; infer_instance
+
 /-- The law `poissonMultigraph rate` is carried by adjacency matrices. -/
 theorem ae_isAdj_poissonMultigraph (rate : Fin n → Fin n → ℝ) :
     ∀ᵐ A ∂(poissonMultigraph rate), IsAdj A := by

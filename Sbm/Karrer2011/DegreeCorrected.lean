@@ -64,12 +64,12 @@ theorem equation17 {A : Fin n → Fin n → ℕ} (hA : IsAdj A) {θ : Fin n → 
         2 * Real.log (normalizer A) := by
   sorry
 
-/-- **Equation (18)** (`karrer2011:eq:mlsoln`): when every group has a positive total degree,
-`θ̂_i = k_i / κ_{g_i}` satisfies the constraint (15), and `θ̂` with `ω̂_rs = m_rs` maximizes the
-likelihood over the nonnegative `θ` that satisfy (15) and the symmetric nonnegative `ω`. -/
-theorem equation18 {A : Fin n → Fin n → ℕ} (hA : IsAdj A) {g : Fin n → Fin K}
-    (hκ : ∀ r, 0 < groupDegree A g r) :
-    (∀ r, ∑ i with g i = r, thetaHat A g i = 1) ∧
+/-- **Equation (18)** (`karrer2011:eq:mlsoln`): `θ̂_i = k_i / κ_{g_i}` with `ω̂_rs = m_rs`
+maximizes the likelihood over the nonnegative `θ` that satisfy the constraint (15) and the
+symmetric nonnegative `ω`; when every group has a positive total degree, where `θ̂` is defined,
+`θ̂` satisfies (15) itself. (The constraint (15) holds for no `θ` when a group is empty.) -/
+theorem equation18 {A : Fin n → Fin n → ℕ} (hA : IsAdj A) (g : Fin n → Fin K) :
+    ((∀ r, 0 < groupDegree A g r) → ∀ r, ∑ i with g i = r, thetaHat A g i = 1) ∧
       ∀ (θ : Fin n → ℝ) (ω : Fin K → Fin K → ℝ), (∀ i, 0 ≤ θ i) →
         (∀ r, ∑ i with g i = r, θ i = 1) → (∀ r s, ω r s = ω s r) → (∀ r s, 0 ≤ ω r s) →
         likelihoodDC A θ ω g ≤ likelihoodDC A (thetaHat A g) (omegaHatDC A g) g := by
@@ -109,8 +109,7 @@ theorem sectionIII_ndcDegree_ne :
 /-- **Equation (21)** (`karrer2011:eq:logpg`): the maximum of the logarithm of the likelihood, at
 the parameters of Eq. (18), in the form of Eq. (17) (twice the logarithm, plus the term
 `2 log ∏_{i<j} A_ij! ∏_i 2^{A_ii/2} (A_ii/2)!` of the multigraph alone). -/
-theorem equation21 {A : Fin n → Fin n → ℕ} (hA : IsAdj A) {g : Fin n → Fin K}
-    (hκ : ∀ r, 0 < groupDegree A g r) :
+theorem equation21 {A : Fin n → Fin n → ℕ} (hA : IsAdj A) (g : Fin n → Fin K) :
     2 * Real.log (likelihoodDC A (thetaHat A g) (omegaHatDC A g) g) +
         2 * Real.log (normalizer A) =
       2 * (∑ i, (degree A i : ℝ) * Real.log (degree A i / groupDegree A g (g i))) +
@@ -130,8 +129,7 @@ theorem equation22 {A : Fin n → Fin n → ℕ} (hA : IsAdj A) (g : Fin n → F
 /-- **Equation (23)** (`karrer2011:eq:loglikely2`): the maximum of the log-likelihood of the
 degree-corrected blockmodel, at `θ̂` and `ω̂`, is `L(G | g) / 2`, up to a term that depends on
 the multigraph alone. -/
-theorem equation23 {A : Fin n → Fin n → ℕ} (hA : IsAdj A) {g : Fin n → Fin K}
-    (hκ : ∀ r, 0 < groupDegree A g r) :
+theorem equation23 {A : Fin n → Fin n → ℕ} (hA : IsAdj A) (g : Fin n → Fin K) :
     Real.log (likelihoodDC A (thetaHat A g) (omegaHatDC A g) g) =
       objectiveDC A g / 2 + (∑ i, (degree A i : ℝ) * Real.log (degree A i)) - numEdges A -
         Real.log (normalizer A) := by
@@ -139,14 +137,14 @@ theorem equation23 {A : Fin n → Fin n → ℕ} (hA : IsAdj A) {g : Fin n → F
 
 /-- **Section III** (`karrer2011:profile-dc`): the maximum of `L(G | g)` of Eq. (23) over the group
 assignments gives the most likely assignment of the degree-corrected blockmodel: an assignment `g`
-of largest objective, with its parameters `θ̂` and `ω̂`, maximizes the likelihood over all
-assignments and all parameters under the constraint (15). The assignments are those whose groups
-all have a positive total degree, where `θ̂` of Eq. (18) is defined. -/
+of largest objective whose groups all have a positive total degree (where `θ̂` is defined), with
+its parameters `θ̂` and `ω̂`, maximizes the likelihood over all assignments and all parameters
+under the constraint (15). -/
 theorem sectionIII_mostLikely {A : Fin n → Fin n → ℕ} (hA : IsAdj A) {g : Fin n → Fin K}
     (hκ : ∀ r, 0 < groupDegree A g r)
-    (hg : ∀ g' : Fin n → Fin K, (∀ r, 0 < groupDegree A g' r) → objectiveDC A g' ≤ objectiveDC A g)
-    {g' : Fin n → Fin K} (hκ' : ∀ r, 0 < groupDegree A g' r) {θ : Fin n → ℝ}
-    (hθ : ∀ i, 0 ≤ θ i) (hsum : ∀ r, ∑ i with g' i = r, θ i = 1) {ω : Fin K → Fin K → ℝ}
+    (hg : ∀ g' : Fin n → Fin K, objectiveDC A g' ≤ objectiveDC A g)
+    (g' : Fin n → Fin K) {θ : Fin n → ℝ} (hθ : ∀ i, 0 ≤ θ i)
+    (hsum : ∀ r, ∑ i with g' i = r, θ i = 1) {ω : Fin K → Fin K → ℝ}
     (hsym : ∀ r s, ω r s = ω s r) (hω : ∀ r s, 0 ≤ ω r s) :
     likelihoodDC A θ ω g' ≤ likelihoodDC A (thetaHat A g) (omegaHatDC A g) g := by
   sorry
@@ -170,6 +168,21 @@ theorem equation24 {A : Fin n → Fin n → ℕ} (hA : IsAdj A) (hm : 0 < numEdg
         (fun r s => (groupDegree A g r : ℝ) / (2 * numEdges A) *
           (groupDegree A g s / (2 * numEdges A))) =
       objectiveDC A g / (2 * numEdges A) + Real.log (2 * numEdges A) := by
+  sorry
+
+/-- The total variation distance `½ ∑_rs |p(r,s) - q(r,s)|`. -/
+noncomputable def tvDistance (p q : Fin K → Fin K → ℝ) : ℝ :=
+  1 / 2 * ∑ r, ∑ s, |p r s - q r s|
+
+/-- The `f`-divergence `∑_rs q(r,s) f(p(r,s) / q(r,s))`. -/
+noncomputable def fDivergence (f : ℝ → ℝ) (p q : Fin K → Fin K → ℝ) : ℝ :=
+  ∑ r, ∑ s, q r s * f (p r s / q r s)
+
+/-- **Section III** (`karrer2011:f-div`): the Kullback–Leibler divergence and the total variation
+distance are both `f`-divergences, for `f(t) = t log t` and `f(t) = |t - 1| / 2`, for `q > 0`. -/
+theorem sectionIII_fDivergence {p q : Fin K → Fin K → ℝ} (hq : ∀ r s, 0 < q r s) :
+    klDivergence p q = fDivergence (fun t => t * Real.log t) p q ∧
+      tvDistance p q = fDivergence (fun t => |t - 1| / 2) p q := by
   sorry
 
 /-- **Section III** (`karrer2011:mutual-info`): `p_degree` is the product of the marginals of

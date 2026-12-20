@@ -22,7 +22,11 @@ multigraph with self-edges is its adjacency matrix `A : Fin n → Fin n → ℕ`
 `A i j` edges between `i ≠ j`, and `A i i` twice the number of self-edges at `i`. The degree
 `k_i = ∑_j A i j` counts a self-edge twice; `n_r` is the size of group `r`,
 `m_rs = ∑_ij A_ij [g_i = r][g_j = s]`, `κ_r = ∑_{g_i = r} k_i`, and `m` the number of edges.
-Logarithms are natural, with `Real.log 0 = 0`, so that `x log x = 0` at `0`.
+Logarithms are natural, with `Real.log 0 = 0`, so that `x log x = 0` at `0`; division by zero is
+zero, so the estimators `ω̂`, `θ̂` are `0` on an empty group or a group of total degree `0`; a
+power `ω^{m/2}` is a real power with `0 ^ 0 = 1`. The models read a negative rate as `0`, and read
+`ω` at `(g_i, g_j)` for `i < j`, the paper's model for a symmetric `ω`. The constraint (15),
+`∑_{g_i = r} θ_i = 1` for every group `r`, holds for no `θ` when a group is empty.
 
 ## The statements
 
@@ -37,10 +41,10 @@ Logarithms are natural, with `Real.log 0 = 0`, so that `x log x = 0` at `0`.
   an assignment of largest objective `L` of Eq. (6), with `ω̂`, maximizes the likelihood over all
   assignments and parameters.
 - Eq. (18): `θ̂_i = k_i / κ_{g_i}` and `ω̂_rs = m_rs` maximize the degree-corrected likelihood
-  under (15) (when every `κ_r > 0`, where `θ̂` is defined); Eq. (23): the maximum's logarithm is
-  `L(G | g) / 2` for the objective `L` of Eq. (23) plus a term of the multigraph alone, so an
-  assignment of largest objective, with `θ̂` and `ω̂`, maximizes the likelihood over all
-  assignments (whose groups have positive total degrees) and all parameters under (15).
+  under (15), and `θ̂` satisfies (15) when every `κ_r > 0`, where it is defined; Eq. (23): the
+  maximum's logarithm is `L(G | g) / 2` for the objective `L` of Eq. (23) plus a term of the
+  multigraph alone, so an assignment of largest objective (with every `κ_r > 0`), with `θ̂` and
+  `ω̂`, maximizes the likelihood over all assignments and all parameters under (15).
 - Eqs. (19), (20): at `θ̂`, `ω̂` the expected `m_rs` and the expected degrees are those of `A`.
 - Eq. (24): `L(G | g) / 2m + log 2m` is the mutual information of the groups at the two ends of a
   random edge, whose marginals are `κ_r / 2m`.
@@ -127,7 +131,7 @@ noncomputable def objectiveDC {n K : ℕ} (A : Fin n → Fin n → ℕ) (g : Fin
     Real.log (blockEdges A g r s / ((groupDegree A g r : ℝ) * groupDegree A g s))
 
 /-- `ω̂_rs = m_rs / (n_r n_s)`, the maximum-likelihood parameters of the standard blockmodel,
-Eq. (5) (`karrer2011:eq:omegahat`). -/
+Eq. (5) (`karrer2011:eq:5`). -/
 noncomputable def omegaHatNDC {n K : ℕ} (A : Fin n → Fin n → ℕ) (g : Fin n → Fin K)
     (r s : Fin K) : ℝ :=
   blockEdges A g r s / ((groupSize g r : ℝ) * groupSize g s)
@@ -273,11 +277,10 @@ theorem equation16 {n K : ℕ} {A : Fin n → Fin n → ℕ} (hA : IsAdj A) {θ 
         ∏ r, ∏ s, ω r s ^ ((blockEdges A g r s : ℝ) / 2) * Real.exp (-(1 / 2 * ω r s)) := by
   sorry
 
-/-- **Equation (18)**: `θ̂` satisfies the constraint (15), and `θ̂`, `ω̂` maximize the likelihood
-of the degree-corrected blockmodel under it. -/
-theorem equation18 {n K : ℕ} {A : Fin n → Fin n → ℕ} (hA : IsAdj A) {g : Fin n → Fin K}
-    (hκ : ∀ r, 0 < groupDegree A g r) :
-    (∀ r, ∑ i with g i = r, thetaHat A g i = 1) ∧
+/-- **Equation (18)**: `θ̂`, `ω̂` maximize the likelihood of the degree-corrected blockmodel under
+the constraint (15), and `θ̂` satisfies (15) when every group has a positive total degree. -/
+theorem equation18 {n K : ℕ} {A : Fin n → Fin n → ℕ} (hA : IsAdj A) (g : Fin n → Fin K) :
+    ((∀ r, 0 < groupDegree A g r) → ∀ r, ∑ i with g i = r, thetaHat A g i = 1) ∧
       ∀ (θ : Fin n → ℝ) (ω : Fin K → Fin K → ℝ), (∀ i, 0 ≤ θ i) →
         (∀ r, ∑ i with g i = r, θ i = 1) → (∀ r s, ω r s = ω s r) → (∀ r s, 0 ≤ ω r s) →
         likelihoodDC A θ ω g ≤ likelihoodDC A (thetaHat A g) (omegaHatDC A g) g := by
@@ -300,27 +303,26 @@ theorem equation20 {n K : ℕ} {A : Fin n → Fin n → ℕ} (hA : IsAdj A) (g :
 
 /-- **Equation (23)**: the logarithm of the maximized likelihood of the degree-corrected
 blockmodel. -/
-theorem equation23 {n K : ℕ} {A : Fin n → Fin n → ℕ} (hA : IsAdj A) {g : Fin n → Fin K}
-    (hκ : ∀ r, 0 < groupDegree A g r) :
+theorem equation23 {n K : ℕ} {A : Fin n → Fin n → ℕ} (hA : IsAdj A) (g : Fin n → Fin K) :
     Real.log (likelihoodDC A (thetaHat A g) (omegaHatDC A g) g) =
       objectiveDC A g / 2 + (∑ i, (degree A i : ℝ) * Real.log (degree A i)) - numEdges A -
         Real.log (normalizer A) := by
   sorry
 
-/-- An assignment of largest objective (Eq. (23)), with its parameters `θ̂`, `ω̂`, maximizes the
-likelihood of the degree-corrected blockmodel over all assignments and all parameters under the
-constraint (15), the assignments being those whose groups all have a positive total degree. -/
+/-- An assignment of largest objective (Eq. (23)) whose groups all have a positive total degree,
+with its parameters `θ̂`, `ω̂`, maximizes the likelihood of the degree-corrected blockmodel over all
+assignments and all parameters under the constraint (15). -/
 theorem sectionIII_mostLikely {n K : ℕ} {A : Fin n → Fin n → ℕ} (hA : IsAdj A)
     {g : Fin n → Fin K} (hκ : ∀ r, 0 < groupDegree A g r)
-    (hg : ∀ g' : Fin n → Fin K, (∀ r, 0 < groupDegree A g' r) → objectiveDC A g' ≤ objectiveDC A g)
-    {g' : Fin n → Fin K} (hκ' : ∀ r, 0 < groupDegree A g' r) {θ : Fin n → ℝ}
-    (hθ : ∀ i, 0 ≤ θ i) (hsum : ∀ r, ∑ i with g' i = r, θ i = 1) {ω : Fin K → Fin K → ℝ}
+    (hg : ∀ g' : Fin n → Fin K, objectiveDC A g' ≤ objectiveDC A g)
+    (g' : Fin n → Fin K) {θ : Fin n → ℝ} (hθ : ∀ i, 0 ≤ θ i)
+    (hsum : ∀ r, ∑ i with g' i = r, θ i = 1) {ω : Fin K → Fin K → ℝ}
     (hsym : ∀ r s, ω r s = ω s r) (hω : ∀ r s, 0 ≤ ω r s) :
     likelihoodDC A θ ω g' ≤ likelihoodDC A (thetaHat A g) (omegaHatDC A g) g := by
   sorry
 
-/-- **Equation (24)**: the marginals of `p_K` are `κ_r / 2m`, and `L(G | g) / 2m + log 2m` is the
-mutual information of `p_K`. -/
+/-- The form of Eq. (24) as a mutual information: the marginals of `p_K` are `κ_r / 2m`, and
+`L(G | g) / 2m + log 2m` is the mutual information of `p_K`. -/
 theorem sectionIII_mutualInfo {n K : ℕ} {A : Fin n → Fin n → ℕ} (hA : IsAdj A)
     (hm : 0 < numEdges A) (g : Fin n → Fin K) :
     (∀ r, ∑ t, edgeEndDist A g r t = groupDegree A g r / (2 * numEdges A)) ∧

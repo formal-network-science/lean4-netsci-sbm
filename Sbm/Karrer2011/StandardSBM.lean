@@ -69,7 +69,7 @@ theorem equation4 {A : Fin n → Fin n → ℕ} (hA : IsAdj A) {ω : Fin K → F
         (groupSize g r : ℝ) * groupSize g s * ω r s)) - 2 * Real.log (normalizer A) := by
   sorry
 
-/-- **Equation (5)** (`karrer2011:eq:omegahat`): `ω̂_rs = m_rs / (n_r n_s)` maximizes the
+/-- **Equation (5)** (`karrer2011:eq:5`): `ω̂_rs = m_rs / (n_r n_s)` maximizes the
 likelihood of the standard blockmodel over the symmetric nonnegative parameters. -/
 theorem equation5 {A : Fin n → Fin n → ℕ} (hA : IsAdj A) (g : Fin n → Fin K)
     {ω : Fin K → Fin K → ℝ} (hsym : ∀ r s, ω r s = ω s r) (hω : ∀ r s, 0 ≤ ω r s) :
@@ -134,6 +134,19 @@ theorem equation8 {A : Fin n → Fin n → ℕ} (hA : IsAdj A) (hm : 0 < numEdge
       ∑ r, ∑ s, randomEndDist g r s = 1 := by
   sorry
 
+/-- **Section II** (`karrer2011:pk-edge`): `p_K(r, s) = m_rs / 2m` is the joint distribution of
+the groups `X`, `Y` at the two ends of an edge chosen uniformly at random, `X` at an end chosen at
+random: an edge between `i ≠ j` gives `(g_i, g_j)` and `(g_j, g_i)` with probability `1/2` each, a
+self-edge at `i` gives `(g_i, g_i)`. In particular `∑_rs p_K(r, s) = 1`. -/
+theorem sectionII_edgeEndDist {A : Fin n → Fin n → ℕ} (hA : IsAdj A) (hm : 0 < numEdges A)
+    (g : Fin n → Fin K) :
+    (∀ r s, edgeEndDist A g r s =
+      ((∑ i, ∑ j with i < j, (A i j : ℝ) *
+          ((if g i = r ∧ g j = s then 1 / 2 else 0) + (if g j = r ∧ g i = s then 1 / 2 else 0))) +
+        ∑ i, ((A i i / 2 : ℕ) : ℝ) * (if g i = r ∧ g i = s then 1 else 0)) / numEdges A) ∧
+      ∑ r, ∑ s, edgeEndDist A g r s = 1 := by
+  sorry
+
 /-- **Section II** (`karrer2011:p1-random`): `p_1(r, s)` is the expected distribution of the groups
 at the ends of an edge when the edges are placed at random without regard for the groups: in the
 blockmodel with a constant `ω = c > 0`, the expected number of edge ends `m_rs` over the expected
@@ -181,6 +194,13 @@ whose number is Poisson of mean `c / 2`.) -/
 theorem sectionII_erPoisson {c : ℝ} (hc : 0 ≤ c) (g : Fin n → Fin K) (i : Fin n) :
     (sbmNDC (fun _ _ => c) g).map (fun A => ∑ j with j ≠ i, A i j) =
       poissonMeasure (((n : ℝ) - 1) * c).toNNReal := by
+  sorry
+
+/-- **Section II** (`karrer2011:degree-null`): the null model `P_ij = k_i k_j / 2m` fixes the
+expected degrees to those of the network: `∑_j k_i k_j / 2m = k_i`. -/
+theorem sectionII_degreeNullModel {A : Fin n → Fin n → ℕ} (hA : IsAdj A) (hm : 0 < numEdges A)
+    (i : Fin n) :
+    ∑ j, (degree A i : ℝ) * degree A j / (2 * numEdges A) = degree A i := by
   sorry
 
 /-- **Equation (11)** (`karrer2011:eq:11`): with the null model `P_ij = k_i k_j / 2m`, the

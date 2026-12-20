@@ -37,7 +37,7 @@ theorem equation14 {n K : ℕ} {A : Fin n → Fin n → ℕ} (hA : IsAdj A) {θ 
 /-- The degree-corrected blockmodel is a probability law. -/
 theorem isProbabilityMeasure_sbmDC {n K : ℕ} (θ : Fin n → ℝ) (ω : Fin K → Fin K → ℝ)
     (g : Fin n → Fin K) : IsProbabilityMeasure (sbmDC θ ω g) :=
-  by unfold sbmDC; infer_instance
+  Karrer2011.isProbabilityMeasure_sbmDC θ ω g
 
 /-- In the degree-corrected blockmodel, the mean of `A_ij` is `θ_i θ_j ω_{g_i g_j}`, the diagonal
 included. -/
@@ -86,15 +86,14 @@ theorem equation16 {n K : ℕ} {A : Fin n → Fin n → ℕ} (hA : IsAdj A) {θ 
         ∏ r, ∏ s, ω r s ^ ((blockEdges A g r s : ℝ) / 2) * Real.exp (-(1 / 2 * ω r s)) :=
   Karrer2011.equation16 hA hθ hsym hω hsum
 
-/-- **Equation (18)**: `θ̂` satisfies the constraint (15), and `θ̂`, `ω̂` maximize the likelihood
-of the degree-corrected blockmodel under it. -/
-theorem equation18 {n K : ℕ} {A : Fin n → Fin n → ℕ} (hA : IsAdj A) {g : Fin n → Fin K}
-    (hκ : ∀ r, 0 < groupDegree A g r) :
-    (∀ r, ∑ i with g i = r, thetaHat A g i = 1) ∧
+/-- **Equation (18)**: `θ̂`, `ω̂` maximize the likelihood of the degree-corrected blockmodel under
+the constraint (15), and `θ̂` satisfies (15) when every group has a positive total degree. -/
+theorem equation18 {n K : ℕ} {A : Fin n → Fin n → ℕ} (hA : IsAdj A) (g : Fin n → Fin K) :
+    ((∀ r, 0 < groupDegree A g r) → ∀ r, ∑ i with g i = r, thetaHat A g i = 1) ∧
       ∀ (θ : Fin n → ℝ) (ω : Fin K → Fin K → ℝ), (∀ i, 0 ≤ θ i) →
         (∀ r, ∑ i with g i = r, θ i = 1) → (∀ r s, ω r s = ω s r) → (∀ r s, 0 ≤ ω r s) →
         likelihoodDC A θ ω g ≤ likelihoodDC A (thetaHat A g) (omegaHatDC A g) g :=
-  Karrer2011.equation18 hA hκ
+  Karrer2011.equation18 hA g
 
 /-- **Equation (19)**: at `θ̂`, `ω̂` the expected number of edge ends between groups `r` and `s`
 is `m_rs`. -/
@@ -113,27 +112,26 @@ theorem equation20 {n K : ℕ} {A : Fin n → Fin n → ℕ} (hA : IsAdj A) (g :
 
 /-- **Equation (23)**: the logarithm of the maximized likelihood of the degree-corrected
 blockmodel. -/
-theorem equation23 {n K : ℕ} {A : Fin n → Fin n → ℕ} (hA : IsAdj A) {g : Fin n → Fin K}
-    (hκ : ∀ r, 0 < groupDegree A g r) :
+theorem equation23 {n K : ℕ} {A : Fin n → Fin n → ℕ} (hA : IsAdj A) (g : Fin n → Fin K) :
     Real.log (likelihoodDC A (thetaHat A g) (omegaHatDC A g) g) =
       objectiveDC A g / 2 + (∑ i, (degree A i : ℝ) * Real.log (degree A i)) - numEdges A -
         Real.log (normalizer A) :=
-  Karrer2011.equation23 hA hκ
+  Karrer2011.equation23 hA g
 
-/-- An assignment of largest objective (Eq. (23)), with its parameters `θ̂`, `ω̂`, maximizes the
-likelihood of the degree-corrected blockmodel over all assignments and all parameters under the
-constraint (15), the assignments being those whose groups all have a positive total degree. -/
+/-- An assignment of largest objective (Eq. (23)) whose groups all have a positive total degree,
+with its parameters `θ̂`, `ω̂`, maximizes the likelihood of the degree-corrected blockmodel over all
+assignments and all parameters under the constraint (15). -/
 theorem sectionIII_mostLikely {n K : ℕ} {A : Fin n → Fin n → ℕ} (hA : IsAdj A)
     {g : Fin n → Fin K} (hκ : ∀ r, 0 < groupDegree A g r)
-    (hg : ∀ g' : Fin n → Fin K, (∀ r, 0 < groupDegree A g' r) → objectiveDC A g' ≤ objectiveDC A g)
-    {g' : Fin n → Fin K} (hκ' : ∀ r, 0 < groupDegree A g' r) {θ : Fin n → ℝ}
-    (hθ : ∀ i, 0 ≤ θ i) (hsum : ∀ r, ∑ i with g' i = r, θ i = 1) {ω : Fin K → Fin K → ℝ}
+    (hg : ∀ g' : Fin n → Fin K, objectiveDC A g' ≤ objectiveDC A g)
+    (g' : Fin n → Fin K) {θ : Fin n → ℝ} (hθ : ∀ i, 0 ≤ θ i)
+    (hsum : ∀ r, ∑ i with g' i = r, θ i = 1) {ω : Fin K → Fin K → ℝ}
     (hsym : ∀ r s, ω r s = ω s r) (hω : ∀ r s, 0 ≤ ω r s) :
     likelihoodDC A θ ω g' ≤ likelihoodDC A (thetaHat A g) (omegaHatDC A g) g :=
-  Karrer2011.sectionIII_mostLikely hA hκ hg hκ' hθ hsum hsym hω
+  Karrer2011.sectionIII_mostLikely hA hκ hg g' hθ hsum hsym hω
 
-/-- **Equation (24)**: the marginals of `p_K` are `κ_r / 2m`, and `L(G | g) / 2m + log 2m` is the
-mutual information of `p_K`. -/
+/-- The form of Eq. (24) as a mutual information: the marginals of `p_K` are `κ_r / 2m`, and
+`L(G | g) / 2m + log 2m` is the mutual information of `p_K`. -/
 theorem sectionIII_mutualInfo {n K : ℕ} {A : Fin n → Fin n → ℕ} (hA : IsAdj A)
     (hm : 0 < numEdges A) (g : Fin n → Fin K) :
     (∀ r, ∑ t, edgeEndDist A g r t = groupDegree A g r / (2 * numEdges A)) ∧
