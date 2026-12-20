@@ -22,4 +22,7 @@ Peixoto (2012), Sec. V C (`Peixoto2012.king_mfact`, Eq. (35) for multigraphs): t
 
 ## The argument
 
-To be written with the proof (Stage 2).
+From the count of pairings by class pairs (`Equiv.Perm.card_isPairing_classPairCount_mul`, in
+`Sbm/Common/Basic/Combinatorics/Pairing.lean`) with the vertex of each half-edge as its class:
+the class-pair counts of a pairing are the multigraph's matrix `A` (`A_ij = w_ij`, `A_ii = 2 w_ii`),
+and `A_ii!! = (2 w_ii)!! = 2^{w_ii} w_ii!`.
