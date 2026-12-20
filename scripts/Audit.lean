@@ -28,35 +28,11 @@ import all NetworkScience.Multigraph.Configuration
 import all NetworkScience.Multigraph.Directed
 import all NetworkScience.Partition.Basic
 import all NetSciCommunityDetection
-import all Peixoto2012.Solution
 import all Peixoto2014Hierarchical.Solution
 import all Peixoto2017.Solution
-import all Sbm.Common.Basic.Analysis.SpecialFunctions.BinaryEntropy
 import all Sbm.Common.Basic.Analysis.SpecialFunctions.LogTangent
 import all Sbm.Common.Basic.Probability.Gamma
 import all Sbm.Common.Basic.Probability.PoissonPi
-import all Sbm.Common.External.BickelChen2009.Basic
-import all Sbm.Common.External.King2004.Basic
-import all Sbm.Common.External.Taylor1981.Basic
-import all Sbm.Common.External.TrevesPanzeri1995.Basic
-import all Sbm.Peixoto2012.Canonical
-import all Sbm.Peixoto2012.Defs
-import all Sbm.Peixoto2012.Detection.Bias
-import all Sbm.Peixoto2012.Detection.Greedy
-import all Sbm.Peixoto2012.Detection.LogLikelihood
-import all Sbm.Peixoto2012.Detection.Sampler
-import all Sbm.Peixoto2012.HardConstraints.Configurations
-import all Sbm.Peixoto2012.HardConstraints.Expansions
-import all Sbm.Peixoto2012.HardConstraints.Heuristic
-import all Sbm.Peixoto2012.HardConstraints.Probabilities
-import all Sbm.Peixoto2012.Multigraphs.Count
-import all Sbm.Peixoto2012.Multigraphs.SoftDegree
-import all Sbm.Peixoto2012.Multigraphs.SoftMaximum
-import all Sbm.Peixoto2012.Multigraphs.Standard
-import all Sbm.Peixoto2012.SimpleGraphs.Count
-import all Sbm.Peixoto2012.SimpleGraphs.SoftDegree
-import all Sbm.Peixoto2012.SimpleGraphs.SoftMaximum
-import all Sbm.Peixoto2012.SimpleGraphs.Standard
 import all Sbm.Peixoto2014Hierarchical.Defs
 import all Sbm.Peixoto2017.Defs
 import all Sbm.Zhang2020.Defs
@@ -99,131 +75,14 @@ namespace Audit
 /-- The results from prior work, with a short label: the theorems proved in `External/` or, when
 general, in `Basic/`, and, in a conditional formalization, the propositions assumed as hypotheses.
 The traversal stops at them. -/
-meta def externalResults : List (String × Name) :=
-  [("Bickel-Chen 2009, likelihood modularity", ``External.BickelChen2009.profile),
-   ("King 2004, configurations of a multigraph", ``External.King2004.card_pairings_makes),
-   ("Taylor 1981, switching connectivity", ``External.Taylor1981.switching_connected),
-   ("Treves-Panzeri 1995, plug-in MI bias", ``External.TrevesPanzeri1995.bias)]
+meta def externalResults : List (String × Name) := []
 
 /-- The numbered results of the paper, in the order of the paper. -/
-meta def paperResults : List (String × Name) :=
-  [("cite:taylor1981", ``External.Taylor1981.switching_connected),
-   ("claim:mi_bias", ``External.TrevesPanzeri1995.bias),
-   ("claim:canonical_equiv", ``Peixoto2012.canonical_equiv),
-   ("claim:bickel_chen", ``Peixoto2012.bickel_chen),
-   ("claim:ergm", ``Peixoto2012.ergm),
-   ("eq:bias", ``Peixoto2012.equation64),
-   ("claim:greedy_cost", ``Peixoto2012.greedyMove_cost),
-   ("eq:L", ``Peixoto2012.ll_regroup),
-   ("eq:L", ``Peixoto2012.equation60),
-   ("claim:L0_karrer", ``Peixoto2012.L0_karrer),
-   ("claim:L_monotone_B", ``Peixoto2012.L_monotone_B),
-   ("claim:L_monotone_B", ``Peixoto2012.L_extreme),
-   ("claim:label_swap", ``Peixoto2012.label_swap),
-   ("claim:degree_blocks_exact", ``Peixoto2012.degree_blocks_exact),
-   ("claim:param_count", ``Peixoto2012.param_count),
-   ("claim:first_term_mi", ``Peixoto2012.first_term_mi),
-   ("claim:mh_detailed_balance", ``Peixoto2012.mh_detailed_balance),
-   ("claim:swap_ergodic", ``Peixoto2012.mh_ergodic),
-   ("claim:swap_ergodic", ``Peixoto2012.mh_converges),
-   ("eq:omega_r", ``Peixoto2012.equation37),
-   ("eq:pairings", ``Peixoto2012.equation38),
-   ("eq:pairings", ``Peixoto2012.equation38_diag),
-   ("eq:confs", ``Peixoto2012.equation39),
-   ("claim:config_simple_fiber", ``Peixoto2012.config_simple_fiber),
-   ("claim:rejection_uniform", ``Peixoto2012.rejection_uniform),
-   ("eq:omega_xi", ``Peixoto2012.equation35_simple),
-   ("claim:config_multi_not_equi", ``Peixoto2012.config_multi_not_equi),
-   ("claim:king_mfact", ``Peixoto2012.king_mfact),
-   ("eq:omega_xi", ``Peixoto2012.equation35_multigraph),
-   ("eq:smdh", ``Peixoto2012.equation40),
-   ("eq:soft_hard_diff", ``Peixoto2012.equation41),
-   ("claim:diff_vanishes", ``Peixoto2012.diff_vanishes),
-   ("eq:confs_dir", ``Peixoto2012.equation42),
-   ("eq:scd", ``Peixoto2012.equation43),
-   ("eq:lnp01", ``Peixoto2012.equation48),
-   ("eq:lnp01_diag", ``Peixoto2012.equation48_diag),
-   ("eq:lnpnl", ``Peixoto2012.equation49),
-   ("claim:phat", ``Peixoto2012.phat),
-   ("eq:lnmfact", ``Peixoto2012.equation56),
-   ("eq:lnmfact_diag", ``Peixoto2012.equation56_diag),
-   ("eq:ln2mfact", ``Peixoto2012.equation57),
-   ("eq:shdu", ``Peixoto2012.equation50),
-   ("claim:bc1978", ``Peixoto2012.bc1978),
-   ("claim:bianconi", ``Peixoto2012.bianconi_constant),
-   ("claim:sanity", ``Peixoto2012.sanity),
-   ("eq:mhdu", ``Peixoto2012.equation58),
-   ("claim:wormald1981", ``Peixoto2012.wormald1981),
-   ("eq:shdu_dir", ``Peixoto2012.equation53),
-   ("eq:mhdu_dir", ``Peixoto2012.equation59),
-   ("claim:bc1978_dir", ``Peixoto2012.bc1978_directed),
-   ("claim:bc1974", ``Peixoto2012.bc1974),
-   ("eq:hypergeom", ``Peixoto2012.equation36),
-   ("claim:not_independent", ``Peixoto2012.not_independent),
-   ("eq:pnl", ``Peixoto2012.equation47),
-   ("eq:pnl_product", ``Peixoto2012.equation46),
-   ("claim:binomial_k", ``Peixoto2012.binomial_k),
-   ("eq:pnl_dir", ``Peixoto2012.equation51),
-   ("claim:multichoose", ``Peixoto2012.multichoose_card),
-   ("eq:multi_edges", ``Peixoto2012.equation22),
-   ("eq:multi_edges", ``Peixoto2012.equation22_diag),
-   ("eq:omega_multi", ``Peixoto2012.equation23),
-   ("eq:omega_multi_dir", ``Peixoto2012.equation27),
-   ("claim:multi_simple_same", ``Peixoto2012.multi_simple_same),
-   ("claim:multi_simple_same", ``Peixoto2012.multi_simple_same_entropy),
-   ("eq:smd", ``Peixoto2012.equation29),
-   ("claim:dir_soft_multi", ``Peixoto2012.equation29_directed),
-   ("eq:smsu", ``Peixoto2012.equation33),
-   ("claim:smsu_sparse", ``Peixoto2012.smsu_sparse),
-   ("fn:fermionic", ``Peixoto2012.fermionic_bosonic),
-   ("eq:dmdu", ``Peixoto2012.equation34),
-   ("eq:bose", ``Peixoto2012.equation30),
-   ("eq:sm_exact", ``Peixoto2012.equation24),
-   ("eq:dms", ``Peixoto2012.equation28),
-   ("eq:sm_expanded", ``Peixoto2012.equation25),
-   ("eq:sm", ``Peixoto2012.equation26),
-   ("claim:dir_multi_variants", ``Peixoto2012.equation25_directed),
-   ("claim:dir_multi_variants", ``Peixoto2012.equation26_directed),
-   ("eq:simle_edges", ``Peixoto2012.equation1),
-   ("eq:simle_edges", ``Peixoto2012.equation1_diag),
-   ("eq:omega_prod", ``Peixoto2012.equation2),
-   ("eq:omega_dir", ``Peixoto2012.equation8),
-   ("eq:omega_dir", ``Peixoto2012.equation8_loopless),
-   ("eq:ssd", ``Peixoto2012.equation10),
-   ("claim:refined_mean_degree", ``Peixoto2012.refined_mean_degree),
-   ("claim:soft_expected_degree", ``Peixoto2012.soft_expected_degree),
-   ("claim:powerlaw_inconsistent", ``Peixoto2012.kappa_le_size),
-   ("eq:classical_limit", ``Peixoto2012.equation15),
-   ("eq:ssdu", ``Peixoto2012.equation16),
-   ("eq:ssdu_sparse", ``Peixoto2012.equation18),
-   ("claim:independent_terms", ``Peixoto2012.independent_terms),
-   ("claim:kl_dc", ``Peixoto2012.kl_dc),
-   ("claim:poisson", ``Peixoto2012.poisson_moment_le),
-   ("claim:poisson_lhs", ``Peixoto2012.poisson_lhs),
-   ("claim:powerlaw", ``Peixoto2012.powerlaw_moment_diverges),
-   ("eq:kk_const", ``Peixoto2012.equation19),
-   ("claim:dir_soft", ``Peixoto2012.equation10_directed),
-   ("eq:dcorr", ``Peixoto2012.equation20),
-   ("eq:dsmdu", ``Peixoto2012.equation21),
-   ("eq:fermi", ``Peixoto2012.equation12),
-   ("eq:h", ``Peixoto2012.equation3),
-   ("eq:hexp", ``Peixoto2012.equation4),
-   ("eq:stirling_binom", ``Peixoto2012.stirling_binom),
-   ("eq:ss", ``Peixoto2012.equation5),
-   ("eq:ss_expanded", ``Peixoto2012.equation6),
-   ("claim:order_last", ``Peixoto2012.order_last),
-   ("eq:sss", ``Peixoto2012.equation7),
-   ("claim:locally_dense", ``Peixoto2012.locally_dense),
-   ("claim:kl_ndc", ``Peixoto2012.kl_ndc),
-   ("claim:dir_variants", ``Peixoto2012.equation6_directed),
-   ("claim:dir_variants", ``Peixoto2012.equation7_directed),
-   ("eq:dss", ``Peixoto2012.equation9),
-   ("eq:dss", ``Peixoto2012.equation9_loopless)]
+meta def paperResults : List (String × Name) := []
 
 /-- The theorems that Palomar's comparator checks (`theorem_names` of each
 `palomar/<Paper>/comparator.json`), as the Solutions restate them. -/
-meta def solutionResults : List Name :=
-  [``Peixoto2012Challenge.equation2, ``Peixoto2012Challenge.equation8, ``Peixoto2012Challenge.equation8_loopless, ``Peixoto2012Challenge.equation23, ``Peixoto2012Challenge.equation27, ``Peixoto2012Challenge.equation5, ``Peixoto2012Challenge.equation24, ``Peixoto2012Challenge.equation39, ``Peixoto2012Challenge.equation12, ``Peixoto2012Challenge.equation15, ``Peixoto2012Challenge.equation16, ``Peixoto2012Challenge.sum_blockEdges_simpleAdj, ``Peixoto2012Challenge.card_isPairing]
+meta def solutionResults : List Name := []
 
 /-- Lean's standard axioms. -/
 meta def standardAxioms : List Name := [``propext, ``Classical.choice, ``Quot.sound]
@@ -232,7 +91,7 @@ meta def standardAxioms : List Name := [``propext, ``Classical.choice, ``Quot.so
 library), a paper's Solution, or a library this repository requires. -/
 meta def isLibraryModule (m : Name) : Bool :=
   (`Sbm).isPrefixOf m || (`NetworkScience).isPrefixOf m || (`NetSciCommunityDetection).isPrefixOf m ||
-    [`Peixoto2012.Solution, `Peixoto2017.Solution, `Zhang2020.Solution,
+    [`Peixoto2017.Solution, `Zhang2020.Solution,
       `Peixoto2014Hierarchical.Solution].contains m
 
 /-- The constants declared in the library. -/
