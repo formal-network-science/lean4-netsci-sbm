@@ -650,9 +650,9 @@ theorem equation23 {A : Fin n → Fin n → ℕ} (hA : IsAdj A) (g : Fin n → F
 
 /-- **Section III** (`karrer2011:profile-dc`): the maximum of `L(G | g)` of Eq. (23) over the group
 assignments gives the most likely assignment of the degree-corrected blockmodel: an assignment `g`
-of largest objective whose groups all have a positive total degree (where `θ̂` is defined), with
-its parameters `θ̂` and `ω̂`, maximizes the likelihood over all assignments and all parameters
-under the constraint (15). -/
+of largest objective, with its parameters `θ̂` and `ω̂`, has a likelihood at least that of every
+assignment with any parameters under the constraint (15). When every group of `g` has a positive
+total degree, `θ̂` satisfies (15) (`equation18`), and `(θ̂, ω̂, g)` is the maximum. -/
 theorem sectionIII_mostLikely {A : Fin n → Fin n → ℕ} (hA : IsAdj A) {g : Fin n → Fin K}
     (hg : ∀ g' : Fin n → Fin K, objectiveDC A g' ≤ objectiveDC A g)
     (g' : Fin n → Fin K) {θ : Fin n → ℝ} (hθ : ∀ i, 0 ≤ θ i)
