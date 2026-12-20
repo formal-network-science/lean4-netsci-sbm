@@ -36,7 +36,7 @@ karrer2011:er-poisson	claim	0
 karrer2011:degree-null	claim	0	
 karrer2011:eq:11	equation	1	
 karrer2011:eq:defskappa	equation	1	
-karrer2011:eq:13	equation	1	
+karrer2011:eq:13	equation	1	karrer2011:eq:11
 # Section III.
 karrer2011:eq:14	equation	1	
 karrer2011:dc-mean	claim	0	
@@ -45,7 +45,7 @@ karrer2011:eq:sumrule	equation	1	karrer2011:dc-mean
 karrer2011:eq:dclikely1	equation	1	karrer2011:eq:14
 karrer2011:eq:dcloglikely1	equation	1	karrer2011:eq:dclikely1
 # Eq. (18), "allowing for the constraint" (15) in Eq. (17).
-karrer2011:eq:mlsoln	equation	1	karrer2011:eq:dcloglikely1
+karrer2011:eq:mlsoln	equation	1	karrer2011:eq:dcloglikely1,karrer2011:eq:defskappa
 karrer2011:eq:19	equation	1	karrer2011:dc-mean,karrer2011:eq:defskappa
 karrer2011:eq:20	equation	1	karrer2011:dc-mean,karrer2011:eq:defskappa
 karrer2011:ndc-degree	claim	1	karrer2011:selfedge-mean,karrer2011:eq:defskappa

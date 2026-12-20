@@ -211,16 +211,13 @@ theorem dc_likelihoodDC_pos {A : Fin n → Fin n → ℕ} (hA : IsAdj A) {θ : F
     (Finset.prod_pos fun i _ => dc_theta_pow_pos A hθpos i))
     (Finset.prod_pos fun r _ => Finset.prod_pos fun s _ => dc_block_factor_pos (hωpos r s))
 
-/-- Twice the logarithm of the likelihood, in the form of Eq. (17), for nonnegative parameters,
-symmetric `ω`, and `∑_ij θ_i θ_j ω_{g_i g_j} = ∑_rs ω_rs`, which the constraint (15) implies,
-positive wherever `k_i > 0` and `m_rs > 0`. -/
-theorem dc_two_log_likelihoodDC {A : Fin n → Fin n → ℕ} (hA : IsAdj A) {θ : Fin n → ℝ}
-    (hθ : ∀ i, 0 ≤ θ i) {ω : Fin K → Fin K → ℝ} (hsym : ∀ r s, ω r s = ω s r)
-    (hω : ∀ r s, 0 ≤ ω r s) {g : Fin n → Fin K}
-    (hexp : ∑ i, ∑ j, θ i * θ j * ω (g i) (g j) = ∑ r, ∑ s, ω r s)
-    (hθpos : ∀ i, 0 < degree A i → 0 < θ i)
+/-- Twice the logarithm of the likelihood in the regrouped form of Eq. (16), in the form of
+Eq. (17), for parameters positive wherever `k_i > 0` and `m_rs > 0`. -/
+theorem dc_two_log_regrouped (A : Fin n → Fin n → ℕ) {θ : Fin n → ℝ} {ω : Fin K → Fin K → ℝ}
+    {g : Fin n → Fin K} (hθpos : ∀ i, 0 < degree A i → 0 < θ i)
     (hωpos : ∀ r s, 0 < blockEdges A g r s → 0 < ω r s) :
-    2 * Real.log (likelihoodDC A θ ω g) =
+    2 * Real.log ((normalizer A : ℝ)⁻¹ * (∏ i, θ i ^ degree A i) *
+        ∏ r, ∏ s, ω r s ^ ((blockEdges A g r s : ℝ) / 2) * Real.exp (-(1 / 2 * ω r s))) =
       2 * (∑ i, (degree A i : ℝ) * Real.log (θ i)) +
         (∑ r, ∑ s, ((blockEdges A g r s : ℝ) * Real.log (ω r s) - ω r s)) -
         2 * Real.log (normalizer A) := by
@@ -228,7 +225,7 @@ theorem dc_two_log_likelihoodDC {A : Fin n → Fin n → ℕ} (hA : IsAdj A) {θ
   have hP : 0 < ∏ i, θ i ^ degree A i := Finset.prod_pos fun i _ => dc_theta_pow_pos A hθpos i
   have hQ : ∀ r, 0 < ∏ s, ω r s ^ ((blockEdges A g r s : ℝ) / 2) * Real.exp (-(1 / 2 * ω r s)) :=
     fun r => Finset.prod_pos fun s _ => dc_block_factor_pos (hωpos r s)
-  rw [dc_likelihoodDC_eq hA hθ hsym hω hexp, Real.log_mul (mul_pos hN hP).ne'
+  rw [Real.log_mul (mul_pos hN hP).ne'
     (Finset.prod_pos fun r _ => hQ r).ne', Real.log_mul hN.ne' hP.ne', Real.log_inv,
     Real.log_prod (fun i _ => (dc_theta_pow_pos A hθpos i).ne'),
     Real.log_prod (fun r _ => (hQ r).ne')]
@@ -242,6 +239,22 @@ theorem dc_two_log_likelihoodDC {A : Fin n → Fin n → ℕ} (hA : IsAdj A) {θ
   simp_rw [hblock]
   rw [← Finset.sum_div]
   ring
+
+/-- Twice the logarithm of the likelihood, in the form of Eq. (17), for nonnegative parameters,
+symmetric `ω`, and `∑_ij θ_i θ_j ω_{g_i g_j} = ∑_rs ω_rs`, which the constraint (15) implies,
+positive wherever `k_i > 0` and `m_rs > 0`. -/
+theorem dc_two_log_likelihoodDC {A : Fin n → Fin n → ℕ} (hA : IsAdj A) {θ : Fin n → ℝ}
+    (hθ : ∀ i, 0 ≤ θ i) {ω : Fin K → Fin K → ℝ} (hsym : ∀ r s, ω r s = ω s r)
+    (hω : ∀ r s, 0 ≤ ω r s) {g : Fin n → Fin K}
+    (hexp : ∑ i, ∑ j, θ i * θ j * ω (g i) (g j) = ∑ r, ∑ s, ω r s)
+    (hθpos : ∀ i, 0 < degree A i → 0 < θ i)
+    (hωpos : ∀ r s, 0 < blockEdges A g r s → 0 < ω r s) :
+    2 * Real.log (likelihoodDC A θ ω g) =
+      2 * (∑ i, (degree A i : ℝ) * Real.log (θ i)) +
+        (∑ r, ∑ s, ((blockEdges A g r s : ℝ) * Real.log (ω r s) - ω r s)) -
+        2 * Real.log (normalizer A) := by
+  rw [dc_likelihoodDC_eq hA hθ hsym hω hexp]
+  exact dc_two_log_regrouped A hθpos hωpos
 
 /-- The likelihood at `θ̂` and `ω̂` is positive, for every assignment. -/
 theorem dc_likelihoodDC_hat_pos {A : Fin n → Fin n → ℕ} (hA : IsAdj A) (g : Fin n → Fin K) :
@@ -355,7 +368,8 @@ theorem equation17 {A : Fin n → Fin n → ℕ} (hA : IsAdj A) {θ : Fin n → 
       2 * (∑ i, (degree A i : ℝ) * Real.log (θ i)) +
         (∑ r, ∑ s, ((blockEdges A g r s : ℝ) * Real.log (ω r s) - ω r s)) -
         2 * Real.log (normalizer A) := by
-  exact dc_two_log_likelihoodDC hA hθ hsym hω (dc_exponent_of_sum hsum ω) hθpos hωpos
+  rw [equation16 hA hθ hsym hω hsum]
+  exact dc_two_log_regrouped A hθpos hωpos
 
 /-- **Equation (18)** (`karrer2011:eq:mlsoln`): `θ̂_i = k_i / κ_{g_i}` with `ω̂_rs = m_rs`
 maximizes the likelihood over the nonnegative `θ` that satisfy the constraint (15) and the
