@@ -51,6 +51,18 @@ noncomputable def sweep (f : (Fin n → Fin K) → ℝ) (g : Fin n → Fin K) : 
   (sweepState f g (Classical.choose
     (exists_max_image (range (n + 1)) (fun k => f (sweepState f g k).1) (nonempty_range_iff.mpr n.succ_ne_zero)))).1
 
+/-- The result of a sweep has an objective at least that of every state the sweep passes through
+in its `n` steps, its start among them. -/
+theorem move_le_sweep (f : (Fin n → Fin K) → ℝ) (h : Fin n → Fin K) {k : ℕ} (hk : k ≤ n) :
+    f (sweepState f h k).1 ≤ f (sweep f h) :=
+  (Classical.choose_spec (exists_max_image (range (n + 1)) (fun k => f (sweepState f h k).1)
+    (nonempty_range_iff.mpr n.succ_ne_zero))).2 k (mem_range.mpr (Nat.lt_succ_of_le hk))
+
+/-- A sweep never decreases the objective: its start is the state of index `0`. -/
+theorem move_self_le_sweep (f : (Fin n → Fin K) → ℝ) (h : Fin n → Fin K) :
+    f h ≤ f (sweep f h) :=
+  move_le_sweep f h (Nat.zero_le n)
+
 /-- **Section III** (`karrer2011:kl-heuristic`): a sweep never decreases the objective; the
 sweeps, repeated, reach after finitely many iterations, at most the number of assignments, an
 assignment whose sweep gives no increase, where the heuristic ends; and the assignment it returns
@@ -59,6 +71,30 @@ theorem sectionIII_heuristic (f : (Fin n → Fin K) → ℝ) (g : Fin n → Fin 
     (∀ h, f h ≤ f (sweep f h)) ∧
       ∃ N ≤ Fintype.card (Fin n → Fin K),
         f (sweep f ((sweep f)^[N] g)) ≤ f ((sweep f)^[N] g) ∧ f g ≤ f ((sweep f)^[N] g) := by
-  sorry
+  refine ⟨move_self_le_sweep f, ?_⟩
+  set C := Fintype.card (Fin n → Fin K)
+  have hmono : ∀ N, f g ≤ f ((sweep f)^[N] g) := by
+    intro N
+    induction N with
+    | zero => exact le_rfl
+    | succ N ih =>
+      rw [Function.iterate_succ_apply']
+      exact ih.trans (move_self_le_sweep f _)
+  by_contra hcon
+  have hlt : ∀ N ≤ C, f ((sweep f)^[N] g) < f ((sweep f)^[N + 1] g) := by
+    intro N hN
+    rw [Function.iterate_succ_apply']
+    by_contra h'
+    exact hcon ⟨N, hN, not_lt.mp h', hmono N⟩
+  have hF : StrictMono fun k : Fin (C + 1) => f ((sweep f)^[k] g) := by
+    rw [Fin.strictMono_iff_lt_succ]
+    intro k
+    exact hlt k k.isLt.le
+  have hinj : Function.Injective fun k : Fin (C + 1) => (sweep f)^[k] g := by
+    intro j k hjk
+    exact hF.injective (congrArg f hjk)
+  have := Fintype.card_le_of_injective _ hinj
+  simp only [Fintype.card_fin] at this
+  omega
 
 end Karrer2011
