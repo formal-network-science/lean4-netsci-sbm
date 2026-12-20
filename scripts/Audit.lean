@@ -35,8 +35,6 @@ import all Sbm.Common.Basic.Probability.Gamma
 import all Sbm.Common.Basic.Probability.PoissonPi
 import all Sbm.Peixoto2014Hierarchical.Defs
 import all Sbm.Peixoto2017.Defs
-import all Sbm.Zhang2020.Defs
-import all Zhang2020.Solution
 
 /-!
 # Axiom and dependency audit
@@ -91,8 +89,7 @@ meta def standardAxioms : List Name := [``propext, ``Classical.choice, ``Quot.so
 library), a paper's Solution, or a library this repository requires. -/
 meta def isLibraryModule (m : Name) : Bool :=
   (`Sbm).isPrefixOf m || (`NetworkScience).isPrefixOf m || (`NetSciCommunityDetection).isPrefixOf m ||
-    [`Peixoto2017.Solution, `Zhang2020.Solution,
-      `Peixoto2014Hierarchical.Solution].contains m
+    [`Peixoto2017.Solution, `Peixoto2014Hierarchical.Solution].contains m
 
 /-- The constants declared in the library. -/
 meta def libraryConstants (env : Environment) : NameSet := Id.run do

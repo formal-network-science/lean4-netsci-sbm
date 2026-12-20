@@ -3,7 +3,7 @@ version = "0.1.0"
 keywords = ["math", "network-science"]
 description = "Lean 4 formalizations of the papers on the stochastic block model of graph-tool's framework"
 defaultTargets = [
-  "Common", "Peixoto2017", "Zhang2020", "Peixoto2014Hierarchical",
+  "Common", "Peixoto2017", "Peixoto2014Hierarchical",
   "Palomar",
 ]
 
@@ -45,12 +45,6 @@ globs = ["Sbm.Common.+"]
 name = "Peixoto2017"
 globs = ["Sbm.Peixoto2017.+"]
 
-# The library of Zhang2020, in the namespace Zhang2020, with the definitions of its Challenge in
-# Sbm/Zhang2020/Defs.lean.
-[[lean_lib]]
-name = "Zhang2020"
-globs = ["Sbm.Zhang2020.+"]
-
 # The library of Peixoto2014Hierarchical, in the namespace Peixoto2014Hierarchical, with the
 # definitions of its Challenge in Sbm/Peixoto2014Hierarchical/Defs.lean.
 [[lean_lib]]
@@ -65,6 +59,5 @@ name = "Palomar"
 srcDir = "palomar"
 roots = [
   "Peixoto2017.Challenge", "Peixoto2017.Solution",
-  "Zhang2020.Challenge", "Zhang2020.Solution",
   "Peixoto2014Hierarchical.Challenge", "Peixoto2014Hierarchical.Solution",
 ]
