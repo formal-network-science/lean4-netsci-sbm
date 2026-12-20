@@ -61,17 +61,6 @@ theorem equation29_directed {V : Type*} [Fintype V] [DecidableEq V] (b : V → �
         blockSize (fun i => (b i, d i)) c + e a c)) := by
   sorry
 
-/-- **Eqs. (30)-(32)** (`eq:bose`): at a maximizer of the entropy (29) under the constraints
-(13)-(14), with every entry positive, there are multipliers with
-`x_(r,κ),(s,κ') = n_(r,κ) n_(s,κ') / (exp (λ_rs + μ_(r,κ) + μ_(s,κ')) - 1)`. -/
-theorem equation30 {κ : K → ℝ} {n : β × K → ℝ} {e : β → β → ℝ} {x : β × K → β × K → ℝ}
-    (hn : ∀ a, 0 < n a) (hx : SoftConstraints κ n e x) (hint : ∀ a c, 0 < x a c)
-    (hmax : ∀ y, SoftConstraints κ n e y → (∀ a c, 0 ≤ y a c) →
-      softMultigraphEntropy n y ≤ softMultigraphEntropy n x) :
-    ∃ (lam : β → β → ℝ) (mu : β × K → ℝ), (∀ r s, lam r s = lam s r) ∧
-      ∀ a c, x a c = n a * n c / (exp (lam a.1 c.1 + mu a + mu c) - 1) := by
-  sorry
-
 /-- **Eq. (33)** (`eq:smsu`): at the classical limit (15), the entropy (29) equals the right-hand
 side of Eq. (33), when every argument is at most `1` for the expected degrees present. The paper
 says it uses "the series expansion given by Eq. (4)"; the alternating expansion of Eq. (25) is the

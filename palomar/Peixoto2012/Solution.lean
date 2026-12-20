@@ -1,7 +1,8 @@
 module
 
-public import Sbm.Peixoto2012.SimpleGraphs.SoftDegree
-public import Sbm.Peixoto2012.Multigraphs.SoftDegree
+public import Sbm.Peixoto2012.SimpleGraphs.SoftMaximum
+public import Sbm.Peixoto2012.Multigraphs.SoftMaximum
+public import Sbm.Peixoto2012.HardConstraints.Expansions
 public import Sbm.Peixoto2012.HardConstraints.Heuristic
 public import Sbm.Peixoto2012.Canonical
 public import Sbm.Peixoto2012.Detection.Bias
