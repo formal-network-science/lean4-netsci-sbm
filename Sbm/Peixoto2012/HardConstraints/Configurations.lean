@@ -1,6 +1,8 @@
 module
 
 public import Sbm.Peixoto2012.SimpleGraphs.SoftDegree
+public import Sbm.Common.Basic.Combinatorics.Pairing
+public import Sbm.Common.External.King2004.Basic
 public import Mathlib.Data.Nat.Choose.Multinomial
 public import Mathlib.Data.Nat.Factorial.DoubleFactorial
 public import Mathlib.Analysis.SpecialFunctions.Stirling
@@ -45,6 +47,37 @@ def configurationMatrix (v : S → V) (σ : Equiv.Perm S) : V → V → ℕ := c
 private lemma conf_card_filter {α : Type*} [Fintype α] (p : α → Prop) [DecidablePred p] :
     #{x | p x} = Nat.card {x // p x} := by
   rw [Nat.card_eq_fintype_card, Fintype.card_subtype]
+
+/-- A configuration is a pairing in the sense of `Equiv.Perm.IsPairing`. -/
+private lemma conf_isPairing_iff {T : Type*} (σ : Equiv.Perm T) :
+    IsPairing σ ↔ Equiv.Perm.IsPairing σ :=
+  Iff.rfl
+
+/-- The class-pair counts are those of `Equiv.Perm.classPairCount`. -/
+private lemma conf_classPairCount_eq {T γ : Type*} [Fintype T] [DecidableEq γ] (c : T → γ)
+    (σ : Equiv.Perm T) : classPairCount c σ = Equiv.Perm.classPairCount c σ :=
+  rfl
+
+omit [DecidableEq S] [Fintype β] in
+/-- The block counts of a configuration are those of the multigraph it makes:
+`e_rs = ∑_{i ∈ r} ∑_{j ∈ s} A_ij`. -/
+private lemma conf_classPairCount_block (v : S → V) (b : V → β) (σ : Equiv.Perm S) (r s : β) :
+    classPairCount (b ∘ v) σ r s = blockEdges b (configurationMatrix v σ) r s := by
+  rw [conf_classPairCount_eq, Equiv.Perm.classPairCount_comp v b σ r s, blockEdges]
+  simp only [sum_filter]
+  refine sum_congr rfl fun i _ => ?_
+  by_cases hi : b i = r
+  · simp only [hi, true_and, ite_true]
+    rfl
+  · simp [hi]
+
+/-- The multigraph that a configuration makes: its matrix is symmetric with even diagonal, and its
+rows add up to the degrees. -/
+private lemma conf_isMultigraph (v : S → V) {σ : Equiv.Perm S} (hσ : IsPairing σ) :
+    IsMultigraph (configurationMatrix v σ) ∧
+      ∀ i, ∑ j, configurationMatrix v σ i j = halfEdgeDegree v i :=
+  ⟨⟨Equiv.Perm.classPairCount_symm v hσ, Equiv.Perm.even_classPairCount_self v hσ⟩,
+    Equiv.Perm.sum_classPairCount v σ⟩
 
 /-- The bijections `f : A ≃ B` that preserve labels `LA`, `LB` with fibers of equal sizes number
 `∏_p n_p!`, `n_p` the size of the fiber of `p`: such a bijection is a bijection between the
@@ -114,8 +147,8 @@ theorem equation38 {X Y : Type*} [Fintype X] [Fintype Y] [DecidableEq X] [Decida
 /-- **Eq. (38)** (`eq:pairings`), inside a block: a set of `e_rr` half-edges (`e_rr` even) is
 paired in `(e_rr - 1)!!` ways. -/
 theorem equation38_diag {T : Type*} [Fintype T] [DecidableEq T] (h : Even (Fintype.card T)) :
-    Nat.card {σ : Equiv.Perm T // IsPairing σ} = (Fintype.card T - 1).doubleFactorial := by
-  sorry
+    Nat.card {σ : Equiv.Perm T // IsPairing σ} = (Fintype.card T - 1).doubleFactorial :=
+  Equiv.Perm.card_isPairing h
 
 /-- **Eq. (39)** (`eq:confs`), the count: the configurations with block counts `e` number
 `∏_r (e_r! / ∏_s e_rs!) ∏_{r < s} e_rs! ∏_r (e_rr - 1)!!`, when `e` is symmetric with even
@@ -125,12 +158,91 @@ theorem equation39 [LinearOrder β] (v : S → V) (b : V → β) {e : β → β 
     configurationCount v b e =
       (∏ r, Nat.multinomial univ (e r)) * (∏ r, ∏ s with r < s, (e r s).factorial) *
         ∏ r, (e r r - 1).doubleFactorial := by
-  sorry
+  refine Eq.trans ?_ (Equiv.Perm.card_isPairing_classPairCount (b ∘ v) he.1 he.2 hrow)
+  exact Nat.card_congr (Equiv.subtypeEquivRight fun σ => and_congr (conf_isPairing_iff σ)
+    ⟨fun h => funext fun r => funext fun s => h r s, fun h r s => congrFun (congrFun h r) s⟩)
 
 /-- Eq. (39) as the paper writes it: `Ω = ∏_r Ω_r ∏_{s ≥ r} Ω_rs / ∏_k (k!)^{N_k}`, the number of
 configurations divided by `∏_i k_i!`. -/
 noncomputable def configurationOmega (v : S → V) (b : V → β) (e : β → β → ℕ) : ℝ :=
   configurationCount v b e / ∏ i, ((halfEdgeDegree v i).factorial : ℝ)
+
+/-- King's count, with the multigraph given by its matrix `A` (`A_ii` twice the number of
+self-loops at `i`): `External.King2004.card_pairings_makes` with `w_ij = A_ij` for `i ≠ j` and
+`w_ii = A_ii / 2`, using `A_ii!! = (2 w_ii)!! = 2^{w_ii} w_ii!`. -/
+private lemma conf_king [LinearOrder V] (v : S → V) {A : V → V → ℕ} (hA : IsMultigraph A)
+    (hk : ∀ i, ∑ j, A i j = halfEdgeDegree v i) :
+    Nat.card {σ : Equiv.Perm S // IsPairing σ ∧ configurationMatrix v σ = A} *
+        (∏ i, ∏ j with i < j, (A i j).factorial) * ∏ i, (A i i).doubleFactorial =
+      ∏ i, (halfEdgeDegree v i).factorial := by
+  set w : V → V → ℕ := fun i j => if i = j then A i i / 2 else A i j with hw
+  have hdiag : ∀ i, 2 * w i i = A i i := fun i => by
+    simp only [hw, ite_eq_left rfl]
+    exact Nat.two_mul_div_two_of_even (hA.2 i)
+  have hoff : ∀ i j, i ≠ j → w i j = A i j := fun i j h => by simp [hw, h]
+  have hsymm : ∀ i j, w i j = w j i := fun i j => by
+    by_cases h : i = j
+    · subst h
+      rfl
+    · rw [hoff i j h, hoff j i (Ne.symm h), hA.1]
+  have hdeg : ∀ i, (∑ j with j ≠ i, w i j) + 2 * w i i = #{s | v s = i} := fun i => by
+    change _ = halfEdgeDegree v i
+    rw [hdiag, ← hk i, ← sum_filter_add_sum_filter_not univ (fun j => j ≠ i)]
+    congr 1
+    · exact sum_congr rfl fun j hj => hoff i j (Ne.symm (mem_filter.1 hj).2)
+    · simp only [ne_eq, not_not, filter_eq', mem_univ, ite_true, sum_singleton]
+  have hiff : ∀ σ : Equiv.Perm S,
+      (External.King2004.IsPairing σ ∧ External.King2004.Makes v σ w) ↔
+        (IsPairing σ ∧ configurationMatrix v σ = A) := by
+    intro σ
+    refine and_congr Iff.rfl ⟨fun h => ?_, fun h => ⟨fun i j hij => ?_, fun i => ?_⟩⟩
+    · funext i j
+      by_cases hij : i = j
+      · subst hij
+        rw [← hdiag]
+        exact h.2 i
+      · rw [← hoff i j hij]
+        exact h.1 i j hij
+    · rw [hoff i j hij, ← h]
+      rfl
+    · rw [hdiag, ← h]
+      rfl
+  have h := External.King2004.card_pairings_makes v w hsymm hdeg
+  have hoff' : ∏ i, ∏ j with i < j, (w i j).factorial = ∏ i, ∏ j with i < j, (A i j).factorial :=
+    prod_congr rfl fun i _ => prod_congr rfl fun j hj => by
+      rw [hoff i j (mem_filter.1 hj).2.ne]
+  have hdf : ∏ i, ((w i i).factorial * 2 ^ w i i) = ∏ i, (A i i).doubleFactorial :=
+    prod_congr rfl fun i _ => by rw [← hdiag i, Nat.doubleFactorial_two_mul, mul_comm]
+  rw [Nat.card_congr (Equiv.subtypeEquivRight hiff), hoff', hdf] at h
+  exact h
+
+omit [DecidableEq V] in
+/-- The degree of a vertex of a simple graph is the sum of its row of the adjacency matrix. -/
+private lemma conf_sum_simpleAdj (G : SimpleGraph V) (i : V) :
+    ∑ j, simpleAdj G i j = Nat.card (G.neighborSet i) := by
+  classical
+  simp only [simpleAdj]
+  rw [sum_boole, Nat.cast_id, conf_card_filter]
+  rfl
+
+omit [Fintype V] [DecidableEq V] in
+/-- The adjacency matrix of a simple graph is that of a multigraph. -/
+private lemma conf_isMultigraph_simpleAdj (G : SimpleGraph V) : IsMultigraph (simpleAdj G) :=
+  ⟨fun i j => by
+    by_cases h : G.Adj i j
+    · simp [simpleAdj, h, G.adj_symm h]
+    · have h' : ¬ G.Adj j i := fun h' => h (G.adj_symm h')
+      simp [simpleAdj, h, h'], fun i => by simp [simpleAdj]⟩
+
+omit [Fintype V] in
+/-- The adjacency matrix of a simple graph has entries `0` and `1`, and zero diagonal. -/
+private lemma conf_simpleAdj_le (G : SimpleGraph V) (i j : V) :
+    simpleAdj G i j ≤ if i = j then 0 else 1 := by
+  by_cases h : i = j
+  · subst h
+    simp [simpleAdj]
+  · simp only [simpleAdj, h, ite_false]
+    split_ifs <;> omega
 
 /-- Every simple graph with degrees `k` comes from `∏_i k_i!` configurations
 (`claim:config_simple_fiber`, Sec. V). -/
@@ -138,7 +250,17 @@ theorem config_simple_fiber (v : S → V) (G : SimpleGraph V)
     (hdeg : ∀ i, Nat.card (G.neighborSet i) = halfEdgeDegree v i) :
     Nat.card {σ : Equiv.Perm S // IsPairing σ ∧ configurationMatrix v σ = simpleAdj G} =
       ∏ i, (halfEdgeDegree v i).factorial := by
-  sorry
+  let : LinearOrder V := LinearOrder.lift' (Fintype.equivFin V) (Fintype.equivFin V).injective
+  have h := conf_king v (conf_isMultigraph_simpleAdj G) fun i => by
+    rw [conf_sum_simpleAdj, hdeg]
+  have h1 : ∏ i, ∏ j with i < j, (simpleAdj G i j).factorial = 1 :=
+    prod_eq_one fun i _ => prod_eq_one fun j _ => by
+      simp only [simpleAdj]
+      split_ifs <;> rfl
+  have h2 : ∏ i, (simpleAdj G i i).doubleFactorial = 1 :=
+    prod_eq_one fun i _ => by simp [simpleAdj]
+  rw [h1, h2, mul_one, mul_one] at h
+  exact h
 
 /-- Rejecting the configurations that are not simple graphs samples the simple graphs uniformly
 (`claim:rejection_uniform`, Sec. V): two simple graphs with the same degrees come from equally
@@ -148,7 +270,100 @@ theorem rejection_uniform (v : S → V) (G G' : SimpleGraph V)
     (hG' : ∀ i, Nat.card (G'.neighborSet i) = halfEdgeDegree v i) :
     Nat.card {σ : Equiv.Perm S // IsPairing σ ∧ configurationMatrix v σ = simpleAdj G} =
       Nat.card {σ : Equiv.Perm S // IsPairing σ ∧ configurationMatrix v σ = simpleAdj G'} := by
-  sorry
+  rw [config_simple_fiber v G hG, config_simple_fiber v G' hG']
+
+/-- Counting by the fibers of a map `f` from the elements with property `P` to those with
+property `Q`, all fibers of size `n`. -/
+private lemma conf_card_fiberwise {X Y : Type*} [Fintype X] [Fintype Y] (P : X → Prop)
+    (Q : Y → Prop) (f : X → Y) (hf : ∀ x, P x → Q (f x)) (n : ℕ)
+    (hfib : ∀ y, Q y → Nat.card {x // P x ∧ f x = y} = n) :
+    Nat.card {x // P x} = Nat.card {y // Q y} * n := by
+  classical
+  rw [← conf_card_filter, ← conf_card_filter,
+    card_eq_sum_card_fiberwise (f := f) (t := {y | Q y}) fun x hx => by
+      simpa using hf x (by simpa using hx)]
+  have hfib' : ∀ y ∈ ({y | Q y} : Finset Y), #{x ∈ ({x | P x} : Finset X) | f x = y} = n :=
+    fun y hy => by
+      rw [filter_filter, conf_card_filter]
+      exact hfib y (by simpa using hy)
+  rw [sum_congr rfl hfib', sum_const, smul_eq_mul]
+
+/-- The simple graph with an edge between `i ≠ j` when the configuration `σ` pairs a half-edge of
+`i` with a half-edge of `j`. -/
+private noncomputable def conf_graphOf (v : S → V) (σ : Equiv.Perm S) : SimpleGraph V :=
+  SimpleGraph.fromRel fun i j => 0 < configurationMatrix v σ i j
+
+omit [DecidableEq S] [Fintype V] in
+/-- A configuration with at most one edge between distinct vertices and no self-loop makes the
+simple graph `conf_graphOf v σ`. -/
+private lemma conf_simpleAdj_graphOf (v : S → V) {σ : Equiv.Perm S} (hσ : IsPairing σ)
+    (hs : ∀ i j, configurationMatrix v σ i j ≤ if i = j then 0 else 1) :
+    simpleAdj (conf_graphOf v σ) = configurationMatrix v σ := by
+  funext i j
+  have hsymm : configurationMatrix v σ j i = configurationMatrix v σ i j :=
+    Equiv.Perm.classPairCount_symm v hσ j i
+  have hij := hs i j
+  by_cases h : i = j
+  · subst h
+    have h0 : configurationMatrix v σ i i = 0 := by simpa using hij
+    rw [h0]
+    simp [simpleAdj, conf_graphOf]
+  · simp only [h, ite_false] at hij
+    simp only [simpleAdj, conf_graphOf, SimpleGraph.fromRel_adj, ne_eq, h, not_false_eq_true,
+      true_and, hsymm, or_self]
+    split_ifs <;> omega
+
+omit [DecidableEq S] [Fintype V] in
+/-- A configuration that makes the simple graph `G` has `G` as its graph. -/
+private lemma conf_graphOf_eq (v : S → V) {σ : Equiv.Perm S} {G : SimpleGraph V}
+    (h : configurationMatrix v σ = simpleAdj G) : conf_graphOf v σ = G := by
+  have hpos : ∀ i j, 0 < simpleAdj G i j ↔ G.Adj i j := fun i j => by
+    by_cases hij : G.Adj i j <;> simp [simpleAdj, hij]
+  ext i j
+  simp only [conf_graphOf, SimpleGraph.fromRel_adj]
+  rw [h, hpos, hpos, G.adj_comm j i, or_self]
+  exact ⟨fun h => h.2, fun h => ⟨G.ne_of_adj h, h⟩⟩
+
+omit [Fintype β] in
+/-- The configurations with block counts `e` whose multigraph is simple are, for each simple graph
+`G` with degrees `k` and block counts `e`, the `∏_i k_i!` configurations that make `G`
+(`config_simple_fiber`): such a configuration makes the simple graph `conf_graphOf v σ`, whose
+block counts are those of the configuration. -/
+private lemma conf_card_simple (v : S → V) (b : V → β) (e : β → β → ℕ) :
+    Nat.card {σ : Equiv.Perm S // IsPairing σ ∧
+        (∀ r s, classPairCount (b ∘ v) σ r s = e r s) ∧
+        ∀ i j, configurationMatrix v σ i j ≤ (if i = j then 0 else 1)} =
+      Nat.card {G : SimpleGraph V // (∀ i, Nat.card (G.neighborSet i) = halfEdgeDegree v i) ∧
+        ∀ r s, blockEdges b (simpleAdj G) r s = e r s} * ∏ i, (halfEdgeDegree v i).factorial := by
+  refine conf_card_fiberwise _ _ (conf_graphOf v) ?_ _ ?_
+  · rintro σ ⟨hσ, hb, hs⟩
+    refine ⟨fun i => ?_, fun r s => ?_⟩
+    · rw [← conf_sum_simpleAdj, conf_simpleAdj_graphOf v hσ hs]
+      exact (conf_isMultigraph v hσ).2 i
+    · rw [conf_simpleAdj_graphOf v hσ hs, ← conf_classPairCount_block]
+      exact hb r s
+  · rintro G ⟨hdeg, hb⟩
+    rw [← config_simple_fiber v G hdeg]
+    refine Nat.card_congr (Equiv.subtypeEquivRight fun σ => ⟨?_, ?_⟩)
+    · rintro ⟨⟨hσ, -, hs⟩, hg⟩
+      refine ⟨hσ, ?_⟩
+      rw [← hg, conf_simpleAdj_graphOf v hσ hs]
+    · rintro ⟨hσ, hM⟩
+      refine ⟨⟨hσ, fun r s => ?_, fun i j => ?_⟩, conf_graphOf_eq v hM⟩
+      · rw [conf_classPairCount_block, hM]
+        exact hb r s
+      · rw [hM]
+        exact conf_simpleAdj_le G i j
+
+/-- `x = (C / P) (x P / C)` for `P > 0` and `x ≤ C`. -/
+private lemma conf_omega_algebra (x P C : ℕ) (hP : 0 < P) (hx : x ≤ C) :
+    (x : ℝ) = (C : ℝ) / P * (((x * P : ℕ) : ℝ) / C) := by
+  rcases Nat.eq_zero_or_pos C with h0 | hpos
+  · simp [Nat.le_zero.1 (h0 ▸ hx), h0]
+  · have hC : (C : ℝ) ≠ 0 := by positivity
+    have hP' : (P : ℝ) ≠ 0 := by positivity
+    push_cast
+    field_simp
 
 /-- **Eq. (35)** (`eq:omega_xi`) for simple graphs, in exact form: the number of simple graphs
 with degrees `k` and block counts `e` is the number of configurations with block counts `e`
@@ -162,7 +377,15 @@ theorem equation35_simple (v : S → V) (b : V → β) (e : β → β → ℕ) :
             (∀ r s, classPairCount (b ∘ v) σ r s = e r s) ∧
             ∀ i j, configurationMatrix v σ i j ≤ (if i = j then 0 else 1)} : ℝ) /
           configurationCount v b e) := by
-  sorry
+  have hle : Nat.card {σ : Equiv.Perm S // IsPairing σ ∧
+      (∀ r s, classPairCount (b ∘ v) σ r s = e r s) ∧
+      ∀ i j, configurationMatrix v σ i j ≤ (if i = j then 0 else 1)} ≤ configurationCount v b e :=
+    Nat.card_le_card_of_injective (fun σ => ⟨σ.1, σ.2.1, σ.2.2.1⟩) fun σ τ h => by
+      simpa [Subtype.ext_iff] using h
+  have hP : 0 < ∏ i, (halfEdgeDegree v i).factorial := prod_pos fun i _ => Nat.factorial_pos _
+  rw [conf_card_simple] at hle
+  rw [configurationOmega, conf_card_simple, ← Nat.cast_prod]
+  exact conf_omega_algebra _ _ _ hP ((Nat.le_mul_of_pos_right _ hP).trans hle)
 
 /-- Multigraphs are not equiprobable under the configuration model
 (`claim:config_multi_not_equi`, Sec. V): with two vertices of degree `2`, the multigraph with a
@@ -187,8 +410,68 @@ theorem king_mfact [LinearOrder V] (v : S → V) {A : V → V → ℕ} (hA : IsM
     (hk : ∀ i, ∑ j, A i j = halfEdgeDegree v i) :
     Nat.card {σ : Equiv.Perm S // IsPairing σ ∧ configurationMatrix v σ = A} *
         (∏ i, ∏ j with i < j, (A i j).factorial) * ∏ i, (A i i).doubleFactorial =
-      ∏ i, (halfEdgeDegree v i).factorial := by
-  sorry
+      ∏ i, (halfEdgeDegree v i).factorial :=
+  conf_king v hA hk
+
+omit [Fintype β] in
+/-- The configurations `T` with block counts `e`, sorted by the multigraph `A` they make: each
+multigraph with degrees `k` and block counts `e` comes from `∏_i k_i! / (∏_{i < j} A_ij! ∏_i A_ii!!)`
+of them (`king_mfact`), so the sum over `T` of `∏_{i < j} A_ij! ∏_i A_ii!!` is the number of these
+multigraphs times `∏_i k_i!`; these multigraphs are the images of `T`, so they are at most `#T`. -/
+private lemma conf_card_multigraph [LinearOrder V] (v : S → V) (b : V → β) (e : β → β → ℕ)
+    (T : Finset (Equiv.Perm S))
+    (hT : ∀ σ, σ ∈ T ↔ IsPairing σ ∧ ∀ r s, classPairCount (b ∘ v) σ r s = e r s) :
+    ∑ σ ∈ T, (∏ i, ∏ j with i < j, (configurationMatrix v σ i j).factorial) *
+        ∏ i, (configurationMatrix v σ i i).doubleFactorial =
+      Nat.card {A : V → V → ℕ // IsMultigraph A ∧ (∀ i, ∑ j, A i j = halfEdgeDegree v i) ∧
+        ∀ r s, blockEdges b A r s = e r s} * ∏ i, (halfEdgeDegree v i).factorial ∧
+    Nat.card {A : V → V → ℕ // IsMultigraph A ∧ (∀ i, ∑ j, A i j = halfEdgeDegree v i) ∧
+        ∀ r s, blockEdges b A r s = e r s} ≤ #T := by
+  classical
+  set U := T.image (configurationMatrix v) with hU
+  have hmemU : ∀ A, A ∈ U ↔ IsMultigraph A ∧ (∀ i, ∑ j, A i j = halfEdgeDegree v i) ∧
+      ∀ r s, blockEdges b A r s = e r s := by
+    intro A
+    rw [mem_image]
+    constructor
+    · rintro ⟨σ, hσT, rfl⟩
+      obtain ⟨hσ, hb⟩ := (hT σ).1 hσT
+      exact ⟨(conf_isMultigraph v hσ).1, (conf_isMultigraph v hσ).2, fun r s => by
+        rw [← conf_classPairCount_block]
+        exact hb r s⟩
+    · rintro ⟨hA, hk, hb⟩
+      have h := conf_king v hA hk
+      have hpos : 0 < Nat.card {σ : Equiv.Perm S // IsPairing σ ∧ configurationMatrix v σ = A} := by
+        refine Nat.pos_of_ne_zero fun h0 => ?_
+        rw [h0, zero_mul, zero_mul] at h
+        exact (prod_pos fun i _ => Nat.factorial_pos _).ne' h.symm
+      obtain ⟨⟨σ, hσ, hM⟩⟩ := (Nat.card_pos_iff.1 hpos).1
+      exact ⟨σ, (hT σ).2 ⟨hσ, fun r s => by
+        rw [conf_classPairCount_block, hM]
+        exact hb r s⟩, hM⟩
+  have hcard : Nat.card {A : V → V → ℕ // IsMultigraph A ∧
+      (∀ i, ∑ j, A i j = halfEdgeDegree v i) ∧ ∀ r s, blockEdges b A r s = e r s} = #U := by
+    rw [← Nat.card_eq_finsetCard]
+    exact Nat.card_congr (Equiv.subtypeEquivRight fun A => (hmemU A).symm)
+  refine ⟨?_, hcard ▸ card_image_le⟩
+  have hfib : ∀ A ∈ U, ∑ σ ∈ T with configurationMatrix v σ = A,
+      (∏ i, ∏ j with i < j, (A i j).factorial) * ∏ i, (A i i).doubleFactorial =
+        ∏ i, (halfEdgeDegree v i).factorial := by
+    intro A hA
+    obtain ⟨hAm, hk, hb⟩ := (hmemU A).1 hA
+    have hc : #{σ ∈ T | configurationMatrix v σ = A} =
+        Nat.card {σ : Equiv.Perm S // IsPairing σ ∧ configurationMatrix v σ = A} := by
+      rw [← Nat.card_eq_finsetCard]
+      refine Nat.card_congr (Equiv.subtypeEquivRight fun σ => ?_)
+      rw [mem_filter, hT]
+      exact ⟨fun ⟨⟨hσ, _⟩, hM⟩ => ⟨hσ, hM⟩, fun ⟨hσ, hM⟩ => ⟨⟨hσ, fun r s => by
+        rw [conf_classPairCount_block, hM]
+        exact hb r s⟩, hM⟩⟩
+    rw [sum_const, smul_eq_mul, hc, ← mul_assoc]
+    exact conf_king v hAm hk
+  rw [← sum_fiberwise_of_maps_to' (t := U) (fun σ hσ => mem_image_of_mem _ hσ)
+    (fun A => (∏ i, ∏ j with i < j, (A i j).factorial) * ∏ i, (A i i).doubleFactorial),
+    sum_congr rfl hfib, sum_const, smul_eq_mul, hcard]
 
 open Classical in
 /-- **Eq. (35)** (`eq:omega_xi`) for multigraphs, in exact form: the number of multigraphs with
@@ -203,7 +486,17 @@ theorem equation35_multigraph [LinearOrder V] (v : S → V) (b : V → β) (e : 
             ((∏ i, ∏ j with i < j, (configurationMatrix v σ i j).factorial) *
               ∏ i, (configurationMatrix v σ i i).doubleFactorial : ℝ)) /
           configurationCount v b e) := by
-  sorry
+  obtain ⟨hsum, hle⟩ := conf_card_multigraph v b e
+    (univ.filter fun σ : Equiv.Perm S => IsPairing σ ∧ ∀ r s, classPairCount (b ∘ v) σ r s = e r s)
+    fun σ => by simp only [mem_filter, mem_univ, true_and]
+  rw [conf_card_filter] at hle
+  change _ ≤ configurationCount v b e at hle
+  have hP : 0 < ∏ i, (halfEdgeDegree v i).factorial := prod_pos fun i _ => Nat.factorial_pos _
+  rw [configurationOmega, ← Nat.cast_prod]
+  convert conf_omega_algebra _ _ _ hP hle using 3
+  rw [← hsum]
+  push_cast
+  rfl
 
 /-- The right-hand side of Eq. (40):
 `-E - ∑_k N_k ln k! - (1/2) ∑_rs e_rs ln (e_rs / (e_r e_s))`. -/
