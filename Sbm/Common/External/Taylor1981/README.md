@@ -24,4 +24,6 @@ two edges, is ergodic (`Peixoto2012.mh_ergodic`).
 
 ## The argument
 
-To be written with the proof (Stage 2).
+The formalization's own exchange argument, by induction on the number of edges of `G` that are not
+edges of `H`: at a vertex of largest such degree one switching, in `G` or in `H`, removes two of
+them and adds at most one. It is not Taylor's argument, whose chapter was not read.
