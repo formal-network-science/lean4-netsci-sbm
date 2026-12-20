@@ -37,3 +37,5 @@ claim:sanity	-eq:smdh	the sanity check compares the right-hand sides of Eqs. (50
 eq:L	-eq:ssdu	Eq. (60) is written from the right-hand side of Eq. (16), an expression, not from the theorem that it equals the entropy (10)
 claim:L0_karrer	-eq:L	Eq. (60) with L = 0 is read off its definition
 eq:bias	-claim:first_term_mi	Eq. (64) is stated for 2E times the plug-in mutual information; that this is the first term of Eq. (60) is claim:first_term_mi
+eq:smsu	-eq:hexp	the paper says it uses "the series expansion given by Eq. (4)"; the expansion that applies is that of (1+x)ln(1+x), Eq. (25), which the proof uses (a slip of the paper)
+claim:degree_blocks_exact	-eq:ssd	Eq. (10) enters as its expression (softSimpleEntropy), through Eq. (16); equation10 is the bound for the entropy of the refined ensemble, which the remark does not use

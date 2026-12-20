@@ -250,8 +250,86 @@ theorem label_swap (A : V → V → ℕ) (b : V → β) (σ : Equiv.Perm β) (L 
 
 /-- With blocks of vertices of a single degree (`claim:degree_blocks_exact`, Sec. VI B), the
 classical limit (15) reproduces the block counts, `e_rs n_r n_s κ_r κ_s / (e_r e_s) = e_rs`, and
-Eq. (16) is Eq. (10) exactly. -/
+Eq. (16) is Eq. (10) exactly.
+Proof: Eqs. (15) and (16) on refined blocks that carry one degree each. -/
 theorem degree_blocks_exact {n κ : β → ℝ} {e : β → β → ℝ} (hn : ∀ r, 0 < n r)
+    (hκ : ∀ r, 0 < κ r) (hsymm : ∀ r s, e r s = e s r) (he0 : ∀ r s, 0 ≤ e r s)
+    (hrow : ∀ r, rowSum e r = κ r * n r) (hle : ∀ r s, e r s ≤ n r * n s) :
+    (∀ r s, e r s * n r * n s * κ r * κ s / (rowSum e r * rowSum e s) = e r s) ∧
+      softSimpleEntropy n e =
+        (∑ r, ∑ s, e r s) / 2 - ∑ r, n r * κ r * log (κ r) -
+          (1 / 2) * ∑ r, ∑ s, e r s * log (e r s / (rowSum e r * rowSum e s)) -
+          (1 / 2) * ∑ r, ∑ s, n r * n s *
+            ∑' l : ℕ, (e r s / (rowSum e r * rowSum e s)) ^ (l + 2) *
+              κ r ^ (l + 2) * κ s ^ (l + 2) / ((l + 1) * (l + 2)) := by
+  -- the refined blocks `(r, k)` with expected degrees `κ_k`: block `r` carries only `κ_r`
+  obtain ⟨n', hn'⟩ : ∃ n' : β × β → ℝ, n' = fun a => if a.2 = a.1 then n a.1 else 0 :=
+    ⟨_, rfl⟩
+  have hdiag : ∀ r, n' (r, r) = n r := fun r => by rw [hn']; simp
+  have hoff : ∀ r k, k ≠ r → n' (r, k) = 0 := fun r k h => by rw [hn']; simp [h]
+  have hrowk : ∀ r (f : β → ℝ), ∑ k, n' (r, k) * f k = n r * f r := fun r f => by
+    rw [Fintype.sum_eq_single r fun k hk => by rw [hoff r k hk, zero_mul], hdiag]
+  have hp : SoftParams κ n' e :=
+    { size_nonneg := fun a => by
+        rw [hn']; dsimp only; split_ifs
+        exacts [(hn _).le, le_rfl]
+      degree_pos := hκ
+      symm := hsymm
+      nonneg := he0
+      rowSum_pos := fun r => by rw [hrow]; exact mul_pos (hκ r) (hn r)
+      consistent := fun r => by
+        simp only [mul_comm (κ _) (n' _)]
+        rw [hrowk, hrow, mul_comm] }
+  -- Eq. (19) at the labels present, `(r, κ_r)` and `(s, κ_s)`: it is `e_rs ≤ n_r n_s`
+  have h19 : ∀ r s k k', 0 < n' (r, k) → 0 < n' (s, k') →
+      e r s * κ k * κ k' ≤ rowSum e r * rowSum e s := by
+    intro r s k k' hk hk'
+    obtain rfl : k = r := by
+      by_contra h; rw [hoff r k h] at hk; exact lt_irrefl _ hk
+    obtain rfl : k' = s := by
+      by_contra h; rw [hoff s k' h] at hk'; exact lt_irrefl _ hk'
+    rw [hrow, hrow]
+    calc e k k' * κ k * κ k' = e k k' * (κ k * κ k') := by ring
+      _ ≤ n k * n k' * (κ k * κ k') :=
+          mul_le_mul_of_nonneg_right (hle k k') (mul_pos (hκ k) (hκ k')).le
+      _ = κ k * n k * (κ k' * n k') := by ring
+  -- Eq. (13) for the classical limit (15): its only term is at `((r, κ_r), (s, κ_s))`
+  obtain ⟨⟨-, h13, -⟩, -⟩ := equation15 hp
+  have hx : ∀ r s, classicalLimit κ n' e (r, r) (s, s) = e r s := by
+    intro r s
+    have h := h13 r s
+    rw [Fintype.sum_eq_single r fun k hk => sum_eq_zero fun k' _ => by
+        simp [classicalLimit, hoff r k hk],
+      Fintype.sum_eq_single s fun k' hk' => by simp [classicalLimit, hoff s k' hk']] at h
+    exact h
+  refine ⟨fun r s => ?_, ?_⟩
+  · have h := hx r s
+    simp only [classicalLimit, hdiag] at h
+    exact h
+  · -- the left side of (16): only the labels present carry vertices
+    have hL : softSimpleEntropy n' (classicalLimit κ n' e) = softSimpleEntropy n e := by
+      unfold softSimpleEntropy
+      congr 1
+      rw [Fintype.sum_prod_type]
+      refine sum_congr rfl fun r _ => ?_
+      rw [Fintype.sum_eq_single r fun k hk => by simp [hoff r k hk], Fintype.sum_prod_type]
+      refine sum_congr rfl fun s _ => ?_
+      rw [Fintype.sum_eq_single s fun k' hk' => by simp [hoff s k' hk']]
+      simp only [hdiag, hx]
+    -- the right side of (16): `n_r`, `⟨κ^j⟩_r = κ_r^j` and `N_κ` of the refined blocks
+    have hN : ∀ k, ∑ r, n' (r, k) = n k := fun k => by
+      rw [Fintype.sum_eq_single k fun r hr => hoff r k (Ne.symm hr), hdiag]
+    have hc : ∀ r, coarseSize n' r = n r := fun r => by
+      rw [coarseSize]; simpa using hrowk r fun _ => 1
+    have hm : ∀ r j, degreeMoment κ n' r j = κ r ^ j := fun r j => by
+      rw [degreeMoment, hrowk, hc, mul_div_cancel_left₀ _ (hn r).ne']
+    rw [← hL, equation16 hp h19]
+    simp only [softSimpleClassical, hN, hc, hm]
+
+/-- The identity of `degree_blocks_exact` by a direct computation: each term of Eq. (10) at the
+block counts, rewritten with the series of Eq. (4) and `e_r = κ_r n_r`, without the refined blocks
+of Eqs. (15)-(16). A shorter argument than the paper's; `degree_blocks_exact` follows the paper. -/
+theorem degree_blocks_exact_direct {n κ : β → ℝ} {e : β → β → ℝ} (hn : ∀ r, 0 < n r)
     (hκ : ∀ r, 0 < κ r) (hsymm : ∀ r s, e r s = e s r) (he0 : ∀ r s, 0 ≤ e r s)
     (hrow : ∀ r, rowSum e r = κ r * n r) (hle : ∀ r s, e r s ≤ n r * n s) :
     (∀ r s, e r s * n r * n s * κ r * κ s / (rowSum e r * rowSum e s) = e r s) ∧
