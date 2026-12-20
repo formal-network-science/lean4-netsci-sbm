@@ -232,7 +232,11 @@ Eq. (24) use that `κ_r > 0` where `m_rs > 0`, which the paper leaves implicit.
 - The empirical results of Section IV: the karate club and political blog networks (Figs. 1, 2,
   the normalized mutual information `0.72` against `0.0001`), and the performance of the two
   objectives and of the heuristic on the synthetic benchmarks (Fig. 3). They are outcomes of
-  computations on data and of heuristic runs, not mathematical claims.
+  computations on data and of heuristic runs, not mathematical claims. A numerical check
+  ([`numerics/`](numerics)), by enumeration of all divisions of the karate club network into two
+  groups, finds that the divisions of Fig. 1 are the maxima of `L_NDC` and `L_DC` on the network
+  with 78 edges that the figure draws, and that the dashed line differs from the degree-corrected
+  division at one vertex, 10, as the paper says.
 - The running time `O(K + ⟨k⟩)` of Eq. (25) and `O(K(K + ⟨k⟩))` of the best move: claims about an
   implementation, with no model of computation.
 - The asymptotic consistency of *a posteriori* blockmodeling (TeX 100–104), a cited result that
