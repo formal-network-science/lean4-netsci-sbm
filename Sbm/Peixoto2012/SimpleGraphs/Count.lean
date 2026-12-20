@@ -1,7 +1,7 @@
 module
 
 public import Sbm.Peixoto2012.Defs
-public import Sbm.Common.Basic.Combinatorics.ClassCount
+public import NetworkScience.ForMathlib.Combinatorics.ClassCount
 public import Mathlib.Data.Sym.Card
 public import Mathlib.Order.Sym2
 public import Mathlib.Combinatorics.SimpleGraph.DegreeSum

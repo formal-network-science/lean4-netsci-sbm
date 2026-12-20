@@ -10,7 +10,18 @@ public meta import Lean.DocString
 --   { find Sbm -name '*.lean'; cd palomar && find . -name Solution.lean; } |
 --     sed 's#^\./##; s/\.lean$//; s#/#.#g; s/^/import all /' | sort
 import all NetworkScience
+import all NetworkScience.Count.Basic
+import all NetworkScience.Count.Configurations
+import all NetworkScience.Count.Directed
+import all NetworkScience.Count.Multigraphs
+import all NetworkScience.Count.SimpleGraphs
+import all NetworkScience.ForMathlib.Algebra.BigOperators.FinPairs
+import all NetworkScience.ForMathlib.Algebra.BigOperators.Sym2
+import all NetworkScience.ForMathlib.Combinatorics.ClassCount
 import all NetworkScience.ForMathlib.Combinatorics.Pairing
+import all NetworkScience.ForMathlib.MeasureTheory.Integral.Dirichlet
+import all NetworkScience.ForMathlib.Probability.Poisson
+import all NetworkScience.ForMathlib.Probability.PoissonSplitting
 import all NetworkScience.Multigraph.Basic
 import all NetworkScience.Multigraph.Blocks
 import all NetworkScience.Multigraph.Configuration
@@ -20,15 +31,10 @@ import all NetSciCommunityDetection
 import all Peixoto2012.Solution
 import all Peixoto2014Hierarchical.Solution
 import all Peixoto2017.Solution
-import all Sbm.Common.Basic.Algebra.BigOperators.FinPairs
 import all Sbm.Common.Basic.Analysis.SpecialFunctions.BinaryEntropy
 import all Sbm.Common.Basic.Analysis.SpecialFunctions.LogTangent
-import all Sbm.Common.Basic.Combinatorics.ClassCount
-import all Sbm.Common.Basic.MeasureTheory.Integral.Dirichlet
 import all Sbm.Common.Basic.Probability.Gamma
-import all Sbm.Common.Basic.Probability.Poisson
 import all Sbm.Common.Basic.Probability.PoissonPi
-import all Sbm.Common.Basic.Probability.PoissonSplitting
 import all Sbm.Common.External.BickelChen2009.Basic
 import all Sbm.Common.External.King2004.Basic
 import all Sbm.Common.External.Taylor1981.Basic
