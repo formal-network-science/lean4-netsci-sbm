@@ -33,6 +33,10 @@ jobs:
       - name: Audit axioms and dependencies
         run: lake env lean scripts/Audit.lean
       # One step per paper whose routes are recorded, with its own two files.
+      - name: Check that the proofs of Peixoto 2012 follow the routes of the paper's proofs
+        run: >-
+          python3 scripts/route_check.py check docs/Peixoto2012/paper_routes.tsv
+          --accept docs/Peixoto2012/route_differences.tsv
       - name: Check that the proofs of Karrer 2011 follow the routes of the paper's proofs
         run: >-
           python3 scripts/route_check.py check docs/Karrer2011/paper_routes.tsv
