@@ -14,7 +14,6 @@ The repository belongs to the hub
 
 | Paper | Formalization |
 | --- | --- |
-| Karrer, Newman (2011), "Stochastic blockmodels and community structure in networks", <https://doi.org/10.1103/PhysRevE.83.016107> | every claim proved; a misprint in Eq. (25) corrected: [README](docs/Karrer2011/README.md), [report](docs/Karrer2011/REPORT.md), [Challenge](palomar/Karrer2011/Challenge.lean) |
 | Peixoto (2012), "Entropy of stochastic blockmodel ensembles", <https://doi.org/10.1103/PhysRevE.85.056122> | in progress: [README](docs/Peixoto2012/README.md) |
 | Peixoto (2014), "Hierarchical Block Structures and High-Resolution Model Selection in Large Networks", <https://doi.org/10.1103/PhysRevX.4.011047> | in progress: [README](docs/Peixoto2014Hierarchical/README.md) |
 | Peixoto (2017), "Nonparametric Bayesian inference of the microcanonical stochastic block model", <https://doi.org/10.1103/PhysRevE.95.012317> | in progress: [README](docs/Peixoto2017/README.md) |

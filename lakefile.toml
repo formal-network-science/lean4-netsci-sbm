@@ -3,7 +3,7 @@ version = "0.1.0"
 keywords = ["math", "network-science"]
 description = "Lean 4 formalizations of the papers on the stochastic block model of graph-tool's framework"
 defaultTargets = [
-  "Common", "Peixoto2012", "Karrer2011", "Peixoto2017", "Zhang2020", "Peixoto2014Hierarchical",
+  "Common", "Peixoto2012", "Peixoto2017", "Zhang2020", "Peixoto2014Hierarchical",
   "Palomar",
 ]
 
@@ -45,12 +45,6 @@ globs = ["Sbm.Common.+"]
 name = "Peixoto2012"
 globs = ["Sbm.Peixoto2012.+"]
 
-# The library of Karrer2011, in the namespace Karrer2011, with the definitions of its Challenge in
-# Sbm/Karrer2011/Defs.lean.
-[[lean_lib]]
-name = "Karrer2011"
-globs = ["Sbm.Karrer2011.+"]
-
 # The library of Peixoto2017, in the namespace Peixoto2017, with the definitions of its Challenge
 # in Sbm/Peixoto2017/Defs.lean.
 [[lean_lib]]
@@ -77,7 +71,6 @@ name = "Palomar"
 srcDir = "palomar"
 roots = [
   "Peixoto2012.Challenge", "Peixoto2012.Solution",
-  "Karrer2011.Challenge", "Karrer2011.Solution",
   "Peixoto2017.Challenge", "Peixoto2017.Solution",
   "Zhang2020.Challenge", "Zhang2020.Solution",
   "Peixoto2014Hierarchical.Challenge", "Peixoto2014Hierarchical.Solution",
