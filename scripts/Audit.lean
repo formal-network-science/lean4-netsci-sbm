@@ -10,6 +10,12 @@ public meta import Lean.DocString
 --   { find Sbm -name '*.lean'; cd palomar && find . -name Solution.lean; } |
 --     sed 's#^\./##; s/\.lean$//; s#/#.#g; s/^/import all /' | sort
 import all NetworkScience
+import all NetworkScience.ForMathlib.Combinatorics.Pairing
+import all NetworkScience.Multigraph.Basic
+import all NetworkScience.Multigraph.Blocks
+import all NetworkScience.Multigraph.Configuration
+import all NetworkScience.Multigraph.Directed
+import all NetworkScience.Partition.Basic
 import all NetSciCommunityDetection
 import all Karrer2011.Solution
 import all Peixoto2012.Solution
@@ -19,7 +25,6 @@ import all Sbm.Common.Basic.Algebra.BigOperators.FinPairs
 import all Sbm.Common.Basic.Analysis.SpecialFunctions.BinaryEntropy
 import all Sbm.Common.Basic.Analysis.SpecialFunctions.LogTangent
 import all Sbm.Common.Basic.Combinatorics.ClassCount
-import all Sbm.Common.Basic.Combinatorics.Pairing
 import all Sbm.Common.Basic.MeasureTheory.Integral.Dirichlet
 import all Sbm.Common.Basic.Probability.Gamma
 import all Sbm.Common.Basic.Probability.Poisson

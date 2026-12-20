@@ -4,7 +4,7 @@ public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 public import Mathlib.Data.Nat.Factorial.Basic
 public import Mathlib.GroupTheory.Perm.Basic
 public import Mathlib.SetTheory.Cardinal.Finite
-public import Sbm.Common.Basic.Combinatorics.Pairing
+public import NetworkScience.ForMathlib.Combinatorics.Pairing
 
 /-! # King (2004): the configurations that make a multigraph
 

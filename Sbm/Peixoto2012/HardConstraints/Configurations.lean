@@ -1,7 +1,7 @@
 module
 
 public import Sbm.Peixoto2012.SimpleGraphs.SoftDegree
-public import Sbm.Common.Basic.Combinatorics.Pairing
+public import NetworkScience.ForMathlib.Combinatorics.Pairing
 public import Sbm.Common.External.King2004.Basic
 public import Mathlib.Data.Nat.Choose.Multinomial
 public import Mathlib.Data.Nat.Factorial.DoubleFactorial

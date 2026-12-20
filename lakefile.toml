@@ -16,13 +16,13 @@ maxSynthPendingDepth = 3
 [[require]]
 name = "NetworkScience"
 git = "https://github.com/formal-network-science/lean4-netsci"
-rev = "bd5e5c2baecf29c00ca4c148df9d35da51073fdf"
+rev = "9924a8c52c2f35cadaf901cbb54022923054c710"
 
 # The hub of these papers: Community detection.
 [[require]]
 name = "NetSciCommunityDetection"
 git = "https://github.com/formal-network-science/lean4-netsci-community-detection"
-rev = "9eaa2b659a9c4f3b9b495407cc52656a9696b811"
+rev = "5c4a3fe70181a4c49ed8a159f97850e393409f42"
 
 [[require]]
 name = "mathlib"
