@@ -119,6 +119,7 @@ theorem equation23 {n K : ℕ} {A : Fin n → Fin n → ℕ} (hA : IsAdj A) (g :
         Real.log (normalizer A) :=
   Karrer2011.equation23 hA g
 
+set_option linter.unusedVariables false in
 /-- An assignment of largest objective (Eq. (23)) whose groups all have a positive total degree,
 with its parameters `θ̂`, `ω̂`, maximizes the likelihood of the degree-corrected blockmodel over all
 assignments and all parameters under the constraint (15). -/
@@ -129,7 +130,7 @@ theorem sectionIII_mostLikely {n K : ℕ} {A : Fin n → Fin n → ℕ} (hA : Is
     (hsum : ∀ r, ∑ i with g' i = r, θ i = 1) {ω : Fin K → Fin K → ℝ}
     (hsym : ∀ r s, ω r s = ω s r) (hω : ∀ r s, 0 ≤ ω r s) :
     likelihoodDC A θ ω g' ≤ likelihoodDC A (thetaHat A g) (omegaHatDC A g) g :=
-  Karrer2011.sectionIII_mostLikely hA hκ hg g' hθ hsum hsym hω
+  Karrer2011.sectionIII_mostLikely hA hg g' hθ hsum hsym hω
 
 /-- The form of Eq. (24) as a mutual information: the marginals of `p_K` are `κ_r / 2m`, and
 `L(G | g) / 2m + log 2m` is the mutual information of `p_K`. -/

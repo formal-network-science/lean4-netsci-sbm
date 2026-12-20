@@ -48,7 +48,7 @@ theorem equation3 {A : Fin n → Fin n → ℕ} (hA : IsAdj A) (g : Fin n → Fi
   · subst hrs
     have h1 : (∑ i, ∑ j with i < j, if s(g i, g j) = s(r, r) then A i j else 0) =
         ∑ i, ∑ j with i < j, if g i = r ∧ g j = r then A i j else 0 :=
-      Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ => by simp [Sym2.eq_iff]
+      Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ => by simp
     have h2 : ∀ i j, (if g j = r ∧ g i = r then A i j else 0) =
         if g i = r ∧ g j = r then A i j else 0 := by
       intro i j; simp [and_comm]
@@ -66,10 +66,9 @@ theorem equation3 {A : Fin n → Fin n → ℕ} (hA : IsAdj A) (g : Fin n → Fi
       intro i j
       simp only [Sym2.eq_iff]
       by_cases h : g i = r ∧ g j = s
-      · have : ¬ (g j = r ∧ g i = s) := fun h' => hrs (h.1.symm.trans h'.2)
-        simp [h, this, hrs, Ne.symm hrs]
+      · simp [h, hrs, Ne.symm hrs]
       · by_cases h' : g j = r ∧ g i = s
-        · simp [h, h'.1, h'.2, hrs, Ne.symm hrs]
+        · simp [h'.1, h'.2, hrs, Ne.symm hrs]
         · have h'' : ¬ (g i = s ∧ g j = r) := fun h'' => h' ⟨h''.2, h''.1⟩
           simp [h, h', h'']
     have h3 : (∑ i, if g i = r ∧ g i = s then A i i else 0) = 0 :=
@@ -578,7 +577,7 @@ theorem ssbm_modularity_eq (A : Fin n → Fin n → ℕ) (g : Fin n → Fin K)
 /-- **Equation (10)** (`karrer2011:eq:10`): with the constant null model `P_ij = 2m / n²` (the
 constant with the network's expected number of edges), the modularity is
 `∑_r [p_K(r, r) - p_1(r, r)]`. -/
-theorem equation10 {A : Fin n → Fin n → ℕ} (hA : IsAdj A) (hm : 0 < numEdges A)
+theorem equation10 {A : Fin n → Fin n → ℕ} (hm : 0 < numEdges A)
     (g : Fin n → Fin K) :
     modularity A g (fun _ _ => 2 * numEdges A / (n : ℝ) ^ 2) =
       ∑ r, (edgeEndDist A g r r - randomEndDist g r r) := by
@@ -672,8 +671,7 @@ theorem sectionII_degreeNullModel {A : Fin n → Fin n → ℕ} (hA : IsAdj A) (
 
 /-- **Equation (11)** (`karrer2011:eq:11`): with the null model `P_ij = k_i k_j / 2m`, the
 distribution of the groups at the ends of an edge is `κ_r κ_s / (2m)²`. -/
-theorem equation11 {A : Fin n → Fin n → ℕ} (hA : IsAdj A) (hm : 0 < numEdges A)
-    (g : Fin n → Fin K) (r s : Fin K) :
+theorem equation11 {A : Fin n → Fin n → ℕ}     (g : Fin n → Fin K) (r s : Fin K) :
     (∑ i, ∑ j, if g i = r ∧ g j = s then
         (degree A i : ℝ) * degree A j / (2 * numEdges A) else 0) / (2 * numEdges A) =
       (groupDegree A g r : ℝ) / (2 * numEdges A) * (groupDegree A g s / (2 * numEdges A)) := by
@@ -710,6 +708,6 @@ theorem equation13 {A : Fin n → Fin n → ℕ} (hA : IsAdj A) (hm : 0 < numEdg
         (groupDegree A g r : ℝ) / (2 * numEdges A) * (groupDegree A g r / (2 * numEdges A))) := by
   rw [ssbm_modularity_eq]
   refine Finset.sum_congr rfl fun r _ => ?_
-  rw [equation11 hA hm g r r]
+  rw [equation11 g r r]
 
 end Karrer2011

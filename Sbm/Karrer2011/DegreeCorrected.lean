@@ -670,7 +670,6 @@ of largest objective whose groups all have a positive total degree (where `θ̂`
 its parameters `θ̂` and `ω̂`, maximizes the likelihood over all assignments and all parameters
 under the constraint (15). -/
 theorem sectionIII_mostLikely {A : Fin n → Fin n → ℕ} (hA : IsAdj A) {g : Fin n → Fin K}
-    (hκ : ∀ r, 0 < groupDegree A g r)
     (hg : ∀ g' : Fin n → Fin K, objectiveDC A g' ≤ objectiveDC A g)
     (g' : Fin n → Fin K) {θ : Fin n → ℝ} (hθ : ∀ i, 0 ≤ θ i)
     (hsum : ∀ r, ∑ i with g' i = r, θ i = 1) {ω : Fin K → Fin K → ℝ}
