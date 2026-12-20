@@ -1,6 +1,7 @@
 module
 
 public import Sbm.Karrer2011.DegreeCorrected
+public import Sbm.Common.Basic.Probability.PoissonPi
 
 /-! # Section IV: the normalized mutual information, networks of uniform degree, and the benchmarks
 
@@ -482,6 +483,56 @@ theorem equation30 {d : Fin n → ℝ} (hd : ∀ i, 0 ≤ d i) (g : Fin n → Fi
   · fin_cases r <;> fin_cases s <;> rfl
   · fin_cases r <;> simp [omegaHierarchical, Fin.sum_univ_three]
 
+/-- `adjOfCounts` as an additive map: the adjacency matrix of the union of two multigraphs on the
+same vertices, given by the numbers of edges of their pairs `i ≤ j`, is the sum of their adjacency
+matrices. -/
+def gen_adjOfCountsHom : ({p : Fin n × Fin n // p.1 ≤ p.2} → ℕ) →+ (Fin n → Fin n → ℕ) where
+  toFun := adjOfCounts
+  map_zero' := by funext i j; simp [adjOfCounts]
+  map_add' c c' := by
+    funext i j
+    simp only [adjOfCounts, Pi.add_apply]
+    split_ifs <;> ring
+
+/-- The superposition of two independent Poisson multigraphs of nonnegative rates `rate₁` and
+`rate₂` is the Poisson multigraph of rates `rate₁ + rate₂`. -/
+theorem gen_poissonMultigraph_conv {rate₁ rate₂ : Fin n → Fin n → ℝ}
+    (h₁ : ∀ i j, 0 ≤ rate₁ i j) (h₂ : ∀ i j, 0 ≤ rate₂ i j) :
+    poissonMultigraph rate₁ ∗ poissonMultigraph rate₂ = poissonMultigraph (rate₁ + rate₂) := by
+  have hmap := Measure.map_conv_addMonoidHom
+    (μ := Measure.pi fun p : {p : Fin n × Fin n // p.1 ≤ p.2} =>
+      poissonMeasure (rate₁ p.1.1 p.1.2).toNNReal)
+    (ν := Measure.pi fun p : {p : Fin n × Fin n // p.1 ≤ p.2} =>
+      poissonMeasure (rate₂ p.1.1 p.1.2).toNNReal)
+    gen_adjOfCountsHom (measurable_of_countable _)
+  have hcoe : ⇑(gen_adjOfCountsHom (n := n)) = adjOfCounts := rfl
+  rw [hcoe] at hmap
+  unfold poissonMultigraph
+  have hrate : (fun p : {p : Fin n × Fin n // p.1 ≤ p.2} =>
+      poissonMeasure ((rate₁ + rate₂) p.1.1 p.1.2).toNNReal) = fun p =>
+      poissonMeasure ((rate₁ p.1.1 p.1.2).toNNReal + (rate₂ p.1.1 p.1.2).toNNReal) := by
+    funext p
+    rw [Pi.add_apply, Pi.add_apply, Real.toNNReal_add (h₁ _ _) (h₂ _ _)]
+  rw [← hmap, pi_poissonMeasure_conv_pi_poissonMeasure, hrate]
+
+/-- The superposition of two independent degree-corrected blockmodels with the same `θ ≥ 0` and
+nonnegative block parameters `ω₁` and `ω₂` is the degree-corrected blockmodel with `ω₁ + ω₂`. -/
+theorem gen_sbmDC_conv {θ : Fin n → ℝ} (hθ : ∀ i, 0 ≤ θ i) {ω₁ ω₂ : Fin K → Fin K → ℝ}
+    (h₁ : ∀ r s, 0 ≤ ω₁ r s) (h₂ : ∀ r s, 0 ≤ ω₂ r s) (g : Fin n → Fin K) :
+    sbmDC θ ω₁ g ∗ sbmDC θ ω₂ g = sbmDC θ (fun r s => ω₁ r s + ω₂ r s) g := by
+  have hrate : ∀ ω : Fin K → Fin K → ℝ, (∀ r s, 0 ≤ ω r s) → ∀ i j,
+      0 ≤ (if i = j then θ i ^ 2 * ω (g i) (g i) / 2 else θ i * θ j * ω (g i) (g j)) :=
+    fun ω hω i j => by
+      split_ifs
+      · exact div_nonneg (mul_nonneg (sq_nonneg _) (hω _ _)) zero_le_two
+      · exact mul_nonneg (mul_nonneg (hθ _) (hθ _)) (hω _ _)
+  unfold sbmDC
+  rw [gen_poissonMultigraph_conv (hrate ω₁ h₁) (hrate ω₂ h₂)]
+  congr 1
+  funext i j
+  simp only [Pi.add_apply]
+  split_ifs <;> ring
+
 /-- **Section IV** (`karrer2011:mixture-fraction`): in the mixture `λ ω^planted + (1 - λ) ω^random`
 of admissible parameters, the edges are the superposition of independent planted and random edges,
 and the expected number of planted edges at each vertex is `λ` times its expected degree `d_i`, so
@@ -493,6 +544,16 @@ theorem sectionIV_mixtureFraction {d : Fin n → ℝ} (hd : ∀ i, 0 ≤ d i) {g
     (sbmDC θ (fun r s => lam * ωp r s) g) ∗ (sbmDC θ (fun r s => (1 - lam) * ωr r s) g) =
         sbmDC θ (fun r s => lam * ωp r s + (1 - lam) * ωr r s) g ∧
       ∀ i, ∑ j, ∫ A, (A i j : ℝ) ∂(sbmDC θ (fun r s => lam * ωp r s) g) = lam * d i := by
-  sorry
+  intro θ
+  have hθ : ∀ i, 0 ≤ θ i := fun i => div_nonneg (hd i) (hκ _).le
+  have hlamp : ∀ r s, 0 ≤ lam * ωp r s := fun r s => mul_nonneg h0 (hp.1 r s)
+  refine ⟨gen_sbmDC_conv hθ hlamp (fun r s => mul_nonneg (sub_nonneg.mpr h1) (hr.1 r s)) g,
+    fun i => ?_⟩
+  -- `⟨A_ij⟩` is linear in `ω`, and the expected degree under `ω^planted` is `d_i`
+  rw [← (sectionIV_admissible hd hκ hp).2 i, mul_sum]
+  refine sum_congr rfl fun j _ => ?_
+  rw [sectionIII_meanAdj hθ (fun r s => congrArg (lam * ·) (hp.2.1 r s)) hlamp g i j,
+    sectionIII_meanAdj hθ hp.2.1 hp.1 g i j]
+  ring
 
 end Karrer2011

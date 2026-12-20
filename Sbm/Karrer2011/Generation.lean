@@ -2,6 +2,7 @@ module
 
 public import Sbm.Karrer2011.Model
 public import Sbm.Common.Basic.Probability.PoissonSplitting
+public import Sbm.Common.Basic.Probability.PoissonPi
 
 /-! # Section IV: generating networks from the degree-corrected blockmodel
 
@@ -51,12 +52,182 @@ noncomputable def generationDC (θ : Fin n → ℝ) (ω : Fin K → Fin K → �
     Measure (Fin n → Fin n → ℕ) :=
   (generatedEndCounts θ ω g).map adjOfEndCounts
 
+/-- The mass of a vertex under `vertexLaw θ g r`: `θ_i` if `i` is in group `r`, zero otherwise. -/
+theorem gen_vertexLaw_singleton (θ : Fin n → ℝ) (g : Fin n → Fin K) (r : Fin K) (i : Fin n) :
+    vertexLaw θ g r {i} = if g i = r then ENNReal.ofReal (θ i) else 0 := by
+  unfold vertexLaw
+  simp [Pi.single_apply, Finset.sum_ite_eq']
+
+/-- Under the constraint (15), `vertexLaw θ g r` is a probability measure. -/
+theorem gen_isProbabilityMeasure_vertexLaw {θ : Fin n → ℝ} (hθ : ∀ i, 0 ≤ θ i)
+    {g : Fin n → Fin K} (hsum : ∀ r, ∑ i with g i = r, θ i = 1) (r : Fin K) :
+    IsProbabilityMeasure (vertexLaw θ g r) := by
+  constructor
+  simp [vertexLaw]
+  rw [← ENNReal.ofReal_sum_of_nonneg fun i _ => hθ i, hsum r, ENNReal.ofReal_one]
+
+/-- Under the constraint (15), the probability of the end pair `(i, j)` for the pair of groups
+`(r, s)` is `θ_i θ_j` if `i` is in group `r` and `j` in group `s`, zero otherwise. -/
+theorem gen_endPairLaw_real_singleton {θ : Fin n → ℝ} (hθ : ∀ i, 0 ≤ θ i) {g : Fin n → Fin K}
+    (hsum : ∀ r, ∑ i with g i = r, θ i = 1) (r s : Fin K) (i j : Fin n) :
+    (endPairLaw θ g r s).real {(i, j)} = if g i = r ∧ g j = s then θ i * θ j else 0 := by
+  have := gen_isProbabilityMeasure_vertexLaw hθ hsum s
+  rw [measureReal_def, endPairLaw, ← Set.singleton_prod_singleton, Measure.prod_prod,
+    gen_vertexLaw_singleton, gen_vertexLaw_singleton]
+  by_cases hi : g i = r <;> by_cases hj : g j = s <;>
+    simp [hi, hj, ENNReal.toReal_mul, ENNReal.toReal_ofReal (hθ _)]
+
+/-- Poisson splitting in each pair of groups `q`: under the constraint (15), the counts of the end
+pairs `e` of the edges of `q` are independent Poisson variables of rates `rate_q · P_q(e)`. -/
+theorem gen_generatedEndCounts_eq_pi {θ : Fin n → ℝ} (hθ : ∀ i, 0 ≤ θ i) (ω : Fin K → Fin K → ℝ)
+    {g : Fin n → Fin K} (hsum : ∀ r, ∑ i with g i = r, θ i = 1) :
+    generatedEndCounts θ ω g = Measure.pi fun q => Measure.pi fun e : Fin n × Fin n =>
+      poissonMeasure ((groupPairRate ω q).toNNReal *
+        ((endPairLaw θ g q.1.1 q.1.2).real {e}).toNNReal) := by
+  unfold generatedEndCounts
+  congr 1
+  funext q
+  have := gen_isProbabilityMeasure_vertexLaw hθ hsum q.1.1
+  have := gen_isProbabilityMeasure_vertexLaw hθ hsum q.1.2
+  have : IsProbabilityMeasure (endPairLaw θ g q.1.1 q.1.2) := by
+    unfold endPairLaw; infer_instance
+  exact poissonMeasure_bind_multinomialMeasure _ _
+
+/-- The pair `i ≤ j` of the two ends `e = (i, j)` of an edge, put in increasing order. -/
+def gen_sortPair (e : Fin n × Fin n) : {p : Fin n × Fin n // p.1 ≤ p.2} :=
+  ⟨(min e.1 e.2, max e.1 e.2), min_le_max⟩
+
+/-- The end pairs that sort to the pair `p = (a, b)`, `a ≤ b`, are `(a, b)` and `(b, a)`. -/
+theorem gen_filter_sortPair (p : {p : Fin n × Fin n // p.1 ≤ p.2}) :
+    (univ.filter fun e : Fin n × Fin n => gen_sortPair e = p) =
+      {(p.1.1, p.1.2), (p.1.2, p.1.1)} := by
+  obtain ⟨⟨a, b⟩, hab⟩ := p
+  ext ⟨x, y⟩
+  simp only [gen_sortPair, Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_insert,
+    Finset.mem_singleton, Subtype.mk.injEq, Prod.mk.injEq, Fin.ext_iff]
+  dsimp only at hab
+  rw [Fin.le_def] at hab
+  rcases le_total x y with h | h
+  · rw [min_eq_left h, max_eq_right h]
+    rw [Fin.le_def] at h
+    omega
+  · rw [min_eq_right h, max_eq_left h]
+    rw [Fin.le_def] at h
+    omega
+
+/-- A sum over the edges of the groups `q` with ends that sort to `p = (a, b)`: the sum over `q`
+of the terms of the end pairs `(a, b)` and `(b, a)`. -/
+theorem gen_sum_filter_sortPair {M : Type*} [AddCommMonoid M]
+    (f : {q : Fin K × Fin K // q.1 ≤ q.2} × (Fin n × Fin n) → M)
+    (p : {p : Fin n × Fin n // p.1 ≤ p.2}) :
+    ∑ x with gen_sortPair x.2 = p, f x =
+      ∑ q, ∑ e ∈ ({(p.1.1, p.1.2), (p.1.2, p.1.1)} : Finset (Fin n × Fin n)), f (q, e) := by
+  rw [Finset.sum_filter, Fintype.sum_prod_type]
+  refine Finset.sum_congr rfl fun q _ => ?_
+  rw [← gen_filter_sortPair, Finset.sum_filter]
+
+/-- The adjacency matrix of the generated multigraph is that of the multigraph whose number of
+edges between `i ≤ j` is the number of generated edges, of any pair of groups, with ends `(i, j)`
+or `(j, i)`. -/
+theorem gen_adjOfEndCounts_curry
+    (c : {q : Fin K × Fin K // q.1 ≤ q.2} × (Fin n × Fin n) → ℕ) :
+    adjOfEndCounts (Function.curry c) =
+      adjOfCounts fun p => ∑ x with gen_sortPair x.2 = p, c x := by
+  funext i j
+  simp only [adjOfEndCounts, adjOfCounts, gen_sum_filter_sortPair, Function.curry_apply]
+  rcases lt_trichotomy i j with h | rfl | h
+  · rw [dite_eq_left h.le, ite_eq_right h.ne]
+    refine Finset.sum_congr rfl fun q _ => ?_
+    rw [Finset.sum_pair (by simp [h.ne])]
+  · simp [Finset.mul_sum, two_mul]
+  · rw [dite_eq_right (not_le.mpr h)]
+    refine Finset.sum_congr rfl fun q _ => ?_
+    rw [Finset.sum_pair (by simp [h.ne]), add_comm]
+
+/-- A sum over the pairs of groups `q = (q₁, q₂)`, `q₁ ≤ q₂`, of terms that vanish unless
+`q = (r, s)`: the term of `(r, s)` if `r ≤ s`, zero otherwise. -/
+theorem gen_sum_groupPairs_ite {M : Type*} [AddCommMonoid M] (r s : Fin K)
+    (f : {q : Fin K × Fin K // q.1 ≤ q.2} → M) :
+    ∑ q, (if r = q.1.1 ∧ s = q.1.2 then f q else 0) = if h : r ≤ s then f ⟨(r, s), h⟩ else 0 := by
+  split_ifs with h
+  · rw [Fintype.sum_eq_single ⟨(r, s), h⟩]
+    · simp
+    · rintro ⟨⟨a, b⟩, hab⟩ hq
+      refine ite_eq_right ?_
+      rintro ⟨rfl, rfl⟩
+      exact hq rfl
+  · refine Finset.sum_eq_zero fun q _ => ite_eq_right ?_
+    rintro ⟨rfl, rfl⟩
+    exact h q.2
+
+/-- Summed over the pairs of groups and over the two orders `(a, b)` and `(b, a)` of the ends, the
+rate of a pair of groups times the probability of the end pair is the rate of the
+degree-corrected blockmodel: `θ_a θ_b ω_{g_a g_b}` for `a < b`, `θ_a² ω_{g_a g_a} / 2` for
+`a = b`. -/
+theorem gen_sum_groupPairRate_mul_endPairLaw {θ : Fin n → ℝ} (hθ : ∀ i, 0 ≤ θ i)
+    {ω : Fin K → Fin K → ℝ} (hsym : ∀ r s, ω r s = ω s r) {g : Fin n → Fin K}
+    (hsum : ∀ r, ∑ i with g i = r, θ i = 1) {a b : Fin n} (hab : a ≤ b) :
+    ∑ q, ∑ e ∈ ({(a, b), (b, a)} : Finset (Fin n × Fin n)),
+        groupPairRate ω q * (endPairLaw θ g q.1.1 q.1.2).real {e} =
+      if a = b then θ a ^ 2 * ω (g a) (g a) / 2 else θ a * θ b * ω (g a) (g b) := by
+  rcases eq_or_lt_of_le hab with rfl | hlt
+  · simp only [Finset.mem_singleton, Finset.insert_eq_of_mem, Finset.sum_singleton,
+      gen_endPairLaw_real_singleton hθ hsum, mul_ite, mul_zero, gen_sum_groupPairs_ite]
+    simp [groupPairRate]
+    ring
+  · rw [ite_eq_right hlt.ne]
+    simp only [Finset.sum_pair (show (a, b) ≠ (b, a) by simp [hlt.ne]),
+      gen_endPairLaw_real_singleton hθ hsum, mul_ite, mul_zero, Finset.sum_add_distrib,
+      gen_sum_groupPairs_ite]
+    rcases lt_trichotomy (g a) (g b) with h | h | h
+    · simp [h.le, not_le.mpr h, groupPairRate, h.ne]
+      ring
+    · simp [h, groupPairRate]
+      ring
+    · simp [h.le, not_le.mpr h, groupPairRate, h.ne, hsym (g a) (g b)]
+      ring
+
+/-- Summed over the pairs of groups and the two orders of the ends, the rates of the end pairs
+`(i, j)` are the rates of the degree-corrected blockmodel: `θ_i θ_j ω_{g_i g_j}` between `i < j`,
+and `θ_i² ω_{g_i g_i} / 2` self-edges at `i`. -/
+theorem gen_sum_rate_filter_sortPair {θ : Fin n → ℝ} (hθ : ∀ i, 0 ≤ θ i)
+    {ω : Fin K → Fin K → ℝ} (hsym : ∀ r s, ω r s = ω s r) (hω : ∀ r s, 0 ≤ ω r s)
+    {g : Fin n → Fin K} (hsum : ∀ r, ∑ i with g i = r, θ i = 1)
+    (p : {p : Fin n × Fin n // p.1 ≤ p.2}) :
+    ∑ x : {q : Fin K × Fin K // q.1 ≤ q.2} × (Fin n × Fin n) with gen_sortPair x.2 = p,
+      (groupPairRate ω x.1).toNNReal *
+        ((endPairLaw θ g x.1.1.1 x.1.1.2).real {x.2}).toNNReal =
+      (if p.1.1 = p.1.2 then θ p.1.1 ^ 2 * ω (g p.1.1) (g p.1.1) / 2
+        else θ p.1.1 * θ p.1.2 * ω (g p.1.1) (g p.1.2)).toNNReal := by
+  have hG : ∀ q, 0 ≤ groupPairRate ω q := fun q => by
+    unfold groupPairRate; split_ifs
+    · exact div_nonneg (hω _ _) zero_le_two
+    · exact hω _ _
+  rw [gen_sum_filter_sortPair, ← gen_sum_groupPairRate_mul_endPairLaw hθ hsym hsum p.2,
+    Real.toNNReal_sum_of_nonneg fun q _ =>
+      Finset.sum_nonneg fun e _ => mul_nonneg (hG q) measureReal_nonneg]
+  refine Finset.sum_congr rfl fun q _ => ?_
+  rw [Real.toNNReal_sum_of_nonneg fun e _ => mul_nonneg (hG q) measureReal_nonneg]
+  exact Finset.sum_congr rfl fun e _ => (Real.toNNReal_mul (hG q)).symm
+
 /-- **Section IV** (`karrer2011:generation`): under the constraint (15), for symmetric nonnegative
 `ω`, the procedure generates the degree-corrected blockmodel. -/
 theorem sectionIV_generation {θ : Fin n → ℝ} (hθ : ∀ i, 0 ≤ θ i) {ω : Fin K → Fin K → ℝ}
     (hsym : ∀ r s, ω r s = ω s r) (hω : ∀ r s, 0 ≤ ω r s) {g : Fin n → Fin K}
     (hsum : ∀ r, ∑ i with g i = r, θ i = 1) :
     generationDC θ ω g = sbmDC θ ω g := by
-  sorry
+  unfold generationDC sbmDC poissonMultigraph
+  rw [gen_generatedEndCounts_eq_pi hθ ω hsum, ← Measure.pi_map_curry,
+    Measure.map_map (measurable_of_countable _) (MeasurableEquiv.measurable _)]
+  have hcomp : adjOfEndCounts ∘ (MeasurableEquiv.curry _ _ ℕ) =
+      adjOfCounts ∘ fun (c : {q : Fin K × Fin K // q.1 ≤ q.2} × (Fin n × Fin n) → ℕ) p =>
+        ∑ x with gen_sortPair x.2 = p, c x :=
+    funext gen_adjOfEndCounts_curry
+  rw [hcomp, ← Measure.map_map (measurable_of_countable _) (measurable_of_countable _),
+    map_sum_fiberwise_pi_poissonMeasure _
+      (fun x : {q : Fin K × Fin K // q.1 ≤ q.2} × (Fin n × Fin n) => gen_sortPair x.2)]
+  congr 2
+  funext p
+  rw [gen_sum_rate_filter_sortPair hθ hsym hω hsum p]
 
 end Karrer2011
