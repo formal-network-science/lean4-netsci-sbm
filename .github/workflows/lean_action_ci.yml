@@ -28,7 +28,7 @@ jobs:
         run: >-
           diff <({ find Sbm -name '*.lean'; cd palomar && find . -name Solution.lean; }
           | sed 's#^\./##; s/\.lean$//; s#/#.#g' | sort)
-          <(grep -E '^import all (Sbm|Peixoto2017|Peixoto2014Hierarchical)\.'
+          <(grep -E '^import all (Sbm|Peixoto2014Hierarchical)\.'
           scripts/Audit.lean | sed 's/^import all //' | sort)
       - name: Audit axioms and dependencies
         run: lake env lean scripts/Audit.lean

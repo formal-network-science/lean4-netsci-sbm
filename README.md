@@ -15,7 +15,6 @@ The repository belongs to the hub
 | Paper | Formalization |
 | --- | --- |
 | Peixoto (2014), "Hierarchical Block Structures and High-Resolution Model Selection in Large Networks", <https://doi.org/10.1103/PhysRevX.4.011047> | in progress: [README](docs/Peixoto2014Hierarchical/README.md) |
-| Peixoto (2017), "Nonparametric Bayesian inference of the microcanonical stochastic block model", <https://doi.org/10.1103/PhysRevE.95.012317> | in progress: [README](docs/Peixoto2017/README.md) |
 
 This page is rewritten as the formalizations are done.
 
