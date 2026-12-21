@@ -1,5 +1,5 @@
 name = "NetSciSbm"
-version = "0.1.0"
+version = "0.2.0"
 keywords = ["math", "network-science"]
 description = "What the formalizations of the papers on the stochastic block model share"
 defaultTargets = ["NetSciSbm"]
