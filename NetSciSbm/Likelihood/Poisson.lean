@@ -57,8 +57,8 @@ theorem prod_mul_pow_adj {M : Type*} [CommMonoid M] (G : Multigraph V) (θ : V �
   · exact prod_congr rfl fun i _ => by
       rw [← pow_mul, Nat.two_mul_div_two_of_even (G.even_adj_self i)]
 
-/-- The likelihood of the Poisson degree-corrected stochastic block model, factored over the pairs of
-vertices: `e^{-(∑_{i<j} θ_i θ_j ω_{b_i b_j} + ∑_i θ_i² ω_{b_i b_i} / 2)} ∏_i θ_i^{k_i}
+/-- The likelihood of the Poisson degree-corrected stochastic block model, factored over the pairs
+of vertices: `e^{-(∑_{i<j} θ_i θ_j ω_{b_i b_j} + ∑_i θ_i² ω_{b_i b_i} / 2)} ∏_i θ_i^{k_i}
 ∏_{i<j} ω_{b_i b_j}^{A_ij} ∏_i ω_{b_i b_i}^{A_ii/2} / (∏_{i<j} A_ij! ∏_i A_ii!!)`. -/
 theorem poissonLikelihood_eq_exp_mul (G : Multigraph V) (b : V → β) (θ : V → ℝ)
     (ω : β → β → ℝ) :
