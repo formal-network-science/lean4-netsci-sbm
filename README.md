@@ -22,7 +22,7 @@ Each paper has a repository of its own (for example
 [lean4-peixoto2014-hierarchical](https://github.com/formal-network-science/lean4-peixoto2014-hierarchical),
 [lean4-peixoto2017](https://github.com/formal-network-science/lean4-peixoto2017) and
 [lean4-zhang2020](https://github.com/formal-network-science/lean4-zhang2020)). A paper that requires
-this library names it in `uses` in its hub's catalog. No paper requires it yet.
+this library names it in `uses` in its hub's catalog.
 
 ## What goes here
 
