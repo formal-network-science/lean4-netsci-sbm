@@ -73,8 +73,8 @@ private theorem prod_pow_adj_eq_prod_sym2 {M : Type*} [CommMonoid M] (G : Multig
 variable [Fintype β] [LinearOrder β]
 
 /-- The powers of `ω` in the likelihood: for `ω` symmetric, `∏_{i<j} ω_{b_i b_j}^{A_ij}
-∏_i ω_{b_i b_i}^{A_ii/2} = ∏_{r<s} ω_rs^{e_rs} ∏_r ω_rr^{e_rr/2}`. Each edge of `G` is an edge of its
-quotient by `b`, between the blocks of its ends. -/
+∏_i ω_{b_i b_i}^{A_ii/2} = ∏_{r<s} ω_rs^{e_rs} ∏_r ω_rr^{e_rr/2}`. Each edge of `G` is an edge of
+its quotient by `b`, between the blocks of its ends. -/
 theorem prod_pow_adj {M : Type*} [CommMonoid M] (G : Multigraph V) (b : V → β) {ω : β → β → M}
     (hω : ∀ r s, ω r s = ω s r) :
     (∏ i, ∏ j with i < j, ω (b i) (b j) ^ G.adj i j) * ∏ i, ω (b i) (b i) ^ (G.adj i i / 2) =

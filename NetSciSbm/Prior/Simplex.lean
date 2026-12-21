@@ -226,7 +226,8 @@ theorem preimage_simplexCoords (c : β → ℝ) :
     freeCoordsEquiv b F ⁻¹' simplexCoords b F c =
       Set.univ.pi fun r => lowerSimplex (FreeIn b F r) (c r) := by
   ext u
-  have hs : ∀ r, ∑ j : {i // F i} with b j.1 = r, freeCoordsEquiv b F u j = ∑ j, u r j := fun r => by
+  have hs : ∀ r, ∑ j : {i // F i} with b j.1 = r, freeCoordsEquiv b F u j = ∑ j, u r j := by
+    intro r
     rw [← sum_freeIn_coord]
     exact Fintype.sum_congr _ _ fun j => freeCoordsEquiv_coe b F u r j
   simp only [simplexCoords, lowerSimplex, Set.mem_preimage, Set.mem_univ_pi, Set.mem_ofPred_eq, hs]
