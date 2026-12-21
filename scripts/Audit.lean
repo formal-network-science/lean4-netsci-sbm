@@ -50,7 +50,8 @@ namespace NetSciSbmAudit
 
 /-- The main theorems of the library, with a short label. -/
 meta def mainResults : List (String × Name) :=
-  [("The Poisson likelihood by degrees and block counts", ``NetSciSbm.poissonLikelihood_eq),
+  [("The Poisson likelihood over the pairs of vertices", ``NetSciSbm.poissonLikelihood_eq_exp_mul),
+   ("The Poisson likelihood by degrees and block counts", ``NetSciSbm.poissonLikelihood_eq),
    ("The microcanonical likelihood counts pairings", ``NetSciSbm.microLikelihood_eq_card_div_card),
    ("The microcanonical likelihood is a distribution", ``NetSciSbm.hasSum_microLikelihood),
    ("The prior of the partition is a distribution", ``NetSciSbm.sum_sum_partitionPrior),

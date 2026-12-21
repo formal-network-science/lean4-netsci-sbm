@@ -18,8 +18,10 @@ a multigraph are independent Poisson variables, of mean `θ_i θ_j ω_{b_i b_j}`
   `∏_i θ_i^{k_i} ∏_{r<s} ω_rs^{e_rs} e^{-ω_rs θ̂_r θ̂_s} ∏_r ω_rr^{e_rr/2} e^{-ω_rr θ̂_r²/2} /
   (∏_{i<j} A_ij! ∏_i A_ii!!)`, with `θ̂_r = ∑_{i ∈ r} θ_i` (Karrer and Newman 2011, Eqs. (14)-(16);
   Peixoto 2017, Eq. (46)).
-* `prod_mul_pow_adj`, `prod_pow_adj`, `sum_mul_rate`: its three steps, the powers of `θ`, the
-  powers of `ω`, and the means.
+* `poissonLikelihood_eq_exp_mul`: the same with the powers of `ω` and the means over the pairs of
+  vertices, for any `ω`.
+* `prod_mul_pow_adj`, `prod_pow_adj`, `sum_mul_rate`: the steps, the powers of `θ`, the powers of
+  `ω`, and the means.
 
 B. Karrer and M. E. J. Newman, *Stochastic blockmodels and community structure in networks*,
 Physical Review E 83, 016107 (2011). T. P. Peixoto, *Nonparametric Bayesian inference of the
@@ -54,6 +56,33 @@ theorem prod_mul_pow_adj {M : Type*} [CommMonoid M] (G : Multigraph V) (θ : V �
   · exact prod_congr rfl fun i _ => prod_congr rfl fun j _ => by rw [mul_pow, G.adj_comm j i]
   · exact prod_congr rfl fun i _ => by
       rw [← pow_mul, Nat.two_mul_div_two_of_even (G.even_adj_self i)]
+
+/-- The likelihood of the Poisson degree-corrected stochastic block model, factored over the pairs of
+vertices: `e^{-(∑_{i<j} θ_i θ_j ω_{b_i b_j} + ∑_i θ_i² ω_{b_i b_i} / 2)} ∏_i θ_i^{k_i}
+∏_{i<j} ω_{b_i b_j}^{A_ij} ∏_i ω_{b_i b_i}^{A_ii/2} / (∏_{i<j} A_ij! ∏_i A_ii!!)`. -/
+theorem poissonLikelihood_eq_exp_mul (G : Multigraph V) (b : V → β) (θ : V → ℝ)
+    (ω : β → β → ℝ) :
+    poissonLikelihood G b θ ω =
+      Real.exp (-(∑ i, ∑ j with i < j, θ i * θ j * ω (b i) (b j) +
+          ∑ i, θ i ^ 2 * ω (b i) (b i) / 2)) *
+        (∏ i, θ i ^ G.degree i) *
+        ((∏ i, ∏ j with i < j, ω (b i) (b j) ^ G.adj i j) *
+          ∏ i, ω (b i) (b i) ^ (G.adj i i / 2)) /
+        ((∏ i, ∏ j with i < j, ((G.adj i j).factorial : ℝ)) *
+          ∏ i, ((G.adj i i).doubleFactorial : ℝ)) := by
+  -- the `A_ii / 2` self-loops of `i` contribute `(A_ii / 2)! 2^{A_ii / 2} = A_ii!!`
+  have hdiag : ∀ i, Real.exp (-(θ i ^ 2 * ω (b i) (b i) / 2)) *
+      (θ i ^ 2 * ω (b i) (b i) / 2) ^ (G.adj i i / 2) / ((G.adj i i / 2).factorial : ℝ) =
+      Real.exp (-(θ i ^ 2 * ω (b i) (b i) / 2)) * ((θ i ^ 2) ^ (G.adj i i / 2) *
+        ω (b i) (b i) ^ (G.adj i i / 2)) / ((G.adj i i).doubleFactorial : ℝ) := fun i => by
+    rw [G.adj_self, Nat.mul_div_cancel_left _ two_pos, Nat.doubleFactorial_two_mul, div_pow,
+      mul_pow]
+    push_cast
+    field_simp
+  unfold poissonLikelihood
+  simp only [← prod_mul_pow_adj G θ, hdiag, mul_pow _ (ω _ _), prod_div_distrib, prod_mul_distrib,
+    neg_add, Real.exp_add, ← sum_neg_distrib, Real.exp_sum]
+  ring
 
 /-- The powers of a symmetric function of the blocks, as a product over the unordered pairs of
 vertices. -/
@@ -128,28 +157,8 @@ theorem poissonLikelihood_eq (G : Multigraph V) (b : V → β) (θ : V → ℝ) 
             Real.exp (-(ω r r * (∑ i with b i = r, θ i) ^ 2 / 2))) /
         ((∏ i, ∏ j with i < j, ((G.adj i j).factorial : ℝ)) *
           ∏ i, ((G.adj i i).doubleFactorial : ℝ)) := by
-  -- the `A_ii / 2` self-loops of `i` contribute `(A_ii / 2)! 2^{A_ii / 2} = A_ii!!`
-  have hdiag : ∀ i, Real.exp (-(θ i ^ 2 * ω (b i) (b i) / 2)) *
-      (θ i ^ 2 * ω (b i) (b i) / 2) ^ (G.adj i i / 2) / ((G.adj i i / 2).factorial : ℝ) =
-      Real.exp (-(θ i ^ 2 * ω (b i) (b i) / 2)) * ((θ i ^ 2) ^ (G.adj i i / 2) *
-        ω (b i) (b i) ^ (G.adj i i / 2)) / ((G.adj i i).doubleFactorial : ℝ) := fun i => by
-    rw [G.adj_self, Nat.mul_div_cancel_left _ two_pos, Nat.doubleFactorial_two_mul, div_pow,
-      mul_pow]
-    push_cast
-    field_simp
-  have hexp := congrArg (fun t => Real.exp (-t)) (sum_mul_rate b θ hω)
-  simp only [neg_add, Real.exp_add, ← sum_neg_distrib, Real.exp_sum] at hexp
-  have hθ := prod_mul_pow_adj G θ
-  have hω' := prod_pow_adj G b hω
-  unfold poissonLikelihood
-  simp only [hdiag, mul_pow _ (ω _ _), prod_div_distrib, prod_mul_distrib] at hθ ⊢
-  rw [← hθ, div_mul_div_comm]
-  congr 1
-  linear_combination (∏ i, ∏ j with i < j, (θ i * θ j) ^ G.adj i j) *
-    (∏ i, (θ i ^ 2) ^ (G.adj i i / 2)) * ((∏ i, ∏ j with i < j, ω (b i) (b j) ^ G.adj i j) *
-      (∏ i, ω (b i) (b i) ^ (G.adj i i / 2)) * hexp +
-    (∏ r, ∏ s with r < s, Real.exp
-      (-(ω r s * (∑ i with b i = r, θ i) * (∑ i with b i = s, θ i)))) *
-        (∏ r, Real.exp (-(ω r r * (∑ i with b i = r, θ i) ^ 2 / 2))) * hω')
+  rw [poissonLikelihood_eq_exp_mul, sum_mul_rate b θ hω, prod_pow_adj G b hω]
+  simp only [neg_add, Real.exp_add, ← sum_neg_distrib, Real.exp_sum, prod_mul_distrib]
+  ring
 
 end NetSciSbm
