@@ -23,7 +23,13 @@ open Lean Elab Command
 namespace NetSciSbmAudit
 
 /-- The main theorems of the library, with a short label. -/
-meta def mainResults : List (String × Name) := []
+meta def mainResults : List (String × Name) :=
+  [("The Poisson likelihood by degrees and block counts", ``NetSciSbm.poissonLikelihood_eq),
+   ("The microcanonical likelihood counts pairings", ``NetSciSbm.microLikelihood_eq_card_div_card),
+   ("The microcanonical likelihood is a distribution", ``NetSciSbm.hasSum_microLikelihood),
+   ("The prior of the partition is a distribution", ``NetSciSbm.sum_sum_partitionPrior),
+   ("The prior of the propensities is a law", ``NetSciSbm.IsFree.isProbabilityMeasure_simplexPrior),
+   ("The moments of the propensities", ``NetSciSbm.IsFree.integral_prod_pow_simplexPrior)]
 
 /-- Lean's standard axioms. -/
 meta def standardAxioms : List Name := [``propext, ``Classical.choice, ``Quot.sound]

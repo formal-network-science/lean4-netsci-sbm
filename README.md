@@ -3,7 +3,9 @@
 The library of the family of the stochastic block model, in the collection rooted at
 [lean4-netsci](https://github.com/formal-network-science/lean4-netsci): what two or more of the
 family's papers share, and that neither the root library `NetworkScience` nor the library of their
-hub holds. It holds nothing yet.
+hub holds: the likelihoods of the degree-corrected model, Poisson and microcanonical, and the priors
+of the partition and of the propensities of the vertices. [`NetSciSbm/README.md`](NetSciSbm/README.md)
+lists its modules, with the equations of the papers that each one formalizes.
 
 ## Its family
 
@@ -29,6 +31,16 @@ A definition or result goes to the lowest node above every repository that uses 
 Section 4): here, what papers of this family share and the other papers of their hubs do not use.
 What papers of other families or hubs also need goes to `NetworkScience`; the multigraphs, the block
 counts, the configuration model and the counts of graphs with given block counts are there.
+
+- **Here**: the models, their likelihoods, priors, posteriors and description lengths, once two
+  papers use the same one. Two quantities of the same name that differ (the description length of a
+  partition with or without empty blocks, for example) stay in their papers.
+- **In `NetworkScience`**: the graphs and partitions themselves, and general mathematics that papers
+  outside the family use.
+- **In the hub's library**: what the other methods of community detection use too, such as the
+  modularity.
+- **In the paper's repository**: what one paper uses, and the definitions of its Challenge, with the
+  proof that they agree with these.
 
 ## Using it
 
