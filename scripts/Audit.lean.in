@@ -24,7 +24,19 @@ namespace NetSciSbmAudit
 
 /-- The main theorems of the library, with a short label. -/
 meta def mainResults : List (String × Name) :=
-  [("The Poisson likelihood over the pairs of vertices", ``NetSciSbm.poissonLikelihood_eq_exp_mul),
+  [("Simple graphs with given block counts",
+      ``NetworkScience.Multigraph.card_simpleGraph_blockEdges_eq),
+   ("Multigraphs with given block counts", ``NetworkScience.Multigraph.card_blockEdges_eq),
+   ("Digraphs with given block counts",
+      ``NetworkScience.Multigraph.Directed.card_digraph_blockEdges_eq),
+   ("Digraphs without self-loops with given block counts",
+      ``NetworkScience.Multigraph.Directed.card_digraph_loopless_blockEdges_eq),
+   ("Directed multigraphs with given block counts",
+      ``NetworkScience.Multigraph.Directed.card_blockEdges_eq),
+   ("Pairings of half-edges with given block counts",
+      ``NetworkScience.Multigraph.card_isPairing_blockEdges_eq),
+   ("The method of types", ``Real.log_multinomial_bounds),
+   ("The Poisson likelihood over the pairs of vertices", ``NetSciSbm.poissonLikelihood_eq_exp_mul),
    ("The Poisson likelihood by degrees and block counts", ``NetSciSbm.poissonLikelihood_eq),
    ("The microcanonical likelihood counts pairings", ``NetSciSbm.microLikelihood_eq_card_div_card),
    ("The microcanonical likelihood is a distribution", ``NetSciSbm.hasSum_microLikelihood),
