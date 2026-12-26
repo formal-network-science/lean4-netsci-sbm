@@ -1,14 +1,14 @@
 module
 
+public import NetworkScience.ForMathlib.Algebra.BigOperators.DyadSum
 public import NetworkScience.ForMathlib.Algebra.BigOperators.Sym2
-public import Mathlib.Algebra.BigOperators.Field
-public import Mathlib.Basic.Real.Basic
-public import Mathlib.Tactic.Ring
 
-/-! # Sums and products over the pairs `i < j` and the diagonal
+/-! # Products over the unordered pairs, and sums over the pairs in a common fibre
 
-On a finite linear order, a product over the ordered pairs `(i, j)`, or over the unordered pairs
-`{i, j}`, splits into the pairs `i < j` and the diagonal. -/
+On a finite linear order, a product over the unordered pairs `{i, j}` splits into the pairs `i < j`
+and the diagonal, as one over the ordered pairs does (`Fintype.prod_prod_eq_prod_lt_mul`, in
+NetworkScience). For a map `b`, the pairs with `b i = b j` are those inside a fibre of `b`
+(`Fintype.sum_sum_sum_ite_and_eq`). -/
 
 @[expose] public section
 
@@ -17,24 +17,6 @@ open Finset
 namespace Fintype
 
 variable {V : Type*} [Fintype V] [LinearOrder V]
-
-/-- A product over the ordered pairs, as a product over the pairs `i < j`, in both orders, and the
-diagonal. -/
-@[to_additive /-- A sum over the ordered pairs, as a sum over the pairs `i < j`, in both orders, and
-the diagonal. -/]
-theorem prod_prod_eq_prod_lt_mul {M : Type*} [CommMonoid M] (f : V → V → M) :
-    ∏ i, ∏ j, f i j = (∏ i, ∏ j with i < j, f i j * f j i) * ∏ i, f i i := by
-  have hsplit : ∀ i, ∏ j, f i j =
-      (∏ j with i < j, f i j) * (∏ j with j < i, f i j) * f i i := fun i => by
-    have h : ({j | ¬i < j} : Finset V) = insert i ({j | j < i} : Finset V) := by
-      ext j
-      simp [le_iff_eq_or_lt]
-    rw [← prod_filter_mul_prod_filter_not univ (i < ·), h, prod_insert (by simp), mul_comm (f i i),
-      mul_assoc]
-  have hswap : ∏ i, ∏ j with j < i, f i j = ∏ i, ∏ j with i < j, f j i := by
-    simp only [prod_filter]
-    exact prod_comm
-  simp only [hsplit, prod_mul_distrib, hswap]
 
 /-- For a function of the unordered pairs, a product over the pairs is one over the pairs `i < j`
 and the diagonal. -/
@@ -46,13 +28,15 @@ theorem prod_sym2_eq_prod_lt_mul {M : Type*} [CommMonoid M] (f : Sym2 V → M) :
   rw [prod_comm]
   simp only [Sym2.eq_swap]
 
-/-- For a symmetric `f`, the sum over the pairs `i < j` and half the diagonal is half the sum over
-the ordered pairs. -/
-theorem sum_lt_add_sum_diag_div_two {f : V → V → ℝ} (hf : ∀ i j, f i j = f j i) :
-    ∑ i, ∑ j with i < j, f i j + ∑ i, f i i / 2 = (∑ i, ∑ j, f i j) / 2 := by
-  rw [sum_sum_eq_sum_lt_add, add_div, sum_div, sum_div]
-  refine congrArg₂ _ (Finset.sum_congr rfl fun i _ => ?_) rfl
-  rw [sum_div]
-  exact Finset.sum_congr rfl fun j _ => by rw [hf j i]; ring
+/-- The pairs with `b i = b j`, grouped by the common value of `b`. -/
+theorem sum_sum_sum_ite_and_eq {ι κ M : Type*} [Fintype ι] [Fintype κ] [DecidableEq κ]
+    [AddCommMonoid M] (b : ι → κ) (f : ι → ι → M) :
+    ∑ r, ∑ i, ∑ j, (if b i = r ∧ b j = r then f i j else 0) =
+      ∑ i, ∑ j, if b i = b j then f i j else 0 := by
+  rw [Finset.sum_comm]
+  refine Finset.sum_congr rfl fun i _ => ?_
+  rw [Finset.sum_comm]
+  refine Finset.sum_congr rfl fun j _ => ?_
+  simp only [ite_and, Finset.sum_ite_eq, Finset.mem_univ, ite_true, eq_comm (a := b j)]
 
 end Fintype

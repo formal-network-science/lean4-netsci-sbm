@@ -42,7 +42,11 @@ meta def mainResults : List (String × Name) :=
    ("The microcanonical likelihood is a distribution", ``NetSciSbm.hasSum_microLikelihood),
    ("The prior of the partition is a distribution", ``NetSciSbm.sum_sum_partitionPrior),
    ("The prior of the propensities is a law", ``NetSciSbm.IsFree.isProbabilityMeasure_simplexPrior),
-   ("The moments of the propensities", ``NetSciSbm.IsFree.integral_prod_pow_simplexPrior)]
+   ("The moments of the propensities", ``NetSciSbm.IsFree.integral_prod_pow_simplexPrior),
+   ("The block counts when a vertex moves",
+      ``NetworkScience.Multigraph.Directed.blockEdges_update_add),
+   ("The stationary law of the Metropolis-Hastings kernel",
+      ``ProbabilityTheory.MetropolisHastings.vecMul_kernel)]
 
 /-- Lean's standard axioms. -/
 meta def standardAxioms : List Name := [``propext, ``Classical.choice, ``Quot.sound]

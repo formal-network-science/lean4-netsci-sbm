@@ -3,9 +3,10 @@
 The library of the family of the stochastic block model, in the collection rooted at
 [lean4-netsci](https://github.com/formal-network-science/lean4-netsci): what two or more of the
 family's papers share, and that neither the root library `NetworkScience` nor the library of their
-hub holds: the numbers of graphs with given block counts, the likelihoods of the degree-corrected
-model, Poisson and microcanonical, the priors of the partition and of the propensities of the
-vertices, and the general mathematics behind the entropies of the model, such as the method of types.
+hub holds: the numbers of graphs with given block counts, the block counts when a vertex moves, the
+likelihoods of the degree-corrected model, Poisson and microcanonical, the priors of the partition
+and of the propensities of the vertices, and the general mathematics behind the entropies and the
+samplers of the model, such as the method of types and the Metropolis–Hastings kernel.
 [`NetSciSbm/README.md`](NetSciSbm/README.md) lists its modules, with the equations of the papers that
 each one formalizes.
 

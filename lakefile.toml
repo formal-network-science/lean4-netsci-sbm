@@ -1,5 +1,5 @@
 name = "NetSciSbm"
-version = "0.3.0"
+version = "0.4.0"
 keywords = ["math", "network-science"]
 description = "What the formalizations of the papers on the stochastic block model share"
 defaultTargets = ["NetSciSbm"]
@@ -13,13 +13,13 @@ maxSynthPendingDepth = 3
 [[require]]
 name = "NetworkScience"
 git = "https://github.com/formal-network-science/lean4-netsci"
-rev = "ac8322235ac11cc6cc045a5c32536273ccbc33b8"
+rev = "78578cc6543a9511477437727cc330846bf55712"
 
 # The hub of the papers of this library's family: Community detection.
 [[require]]
 name = "NetSciCommunityDetection"
 git = "https://github.com/formal-network-science/lean4-netsci-community-detection"
-rev = "b7f0ef44effb525bab5de07cbf8169f0895d9a41"
+rev = "20c5372e5ba7ef71f2d73924b7198f3b1c8b997d"
 
 [[require]]
 name = "mathlib"
